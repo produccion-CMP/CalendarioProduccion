@@ -556,6 +556,150 @@
         .jf-box select:focus, .jf-box textarea:focus, .jf-box input:focus { outline: none; border-color: var(--accent); }
         .jf-acciones { display: flex; gap: 10px; margin-top: 16px; }
         .print-box { max-width: 480px; }
+        .btn-borr { align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 16px; border: 1px solid rgba(94,92,230,0.55); background: rgba(94,92,230,0.12); color: var(--text-main); font-family: var(--font); cursor: pointer; transition: 0.25s; text-align: left; }
+        .btn-borr:hover { transform: translateY(-2px); background: rgba(94,92,230,0.22); box-shadow: 0 8px 20px rgba(94,92,230,0.25); }
+        .btn-borr .bb-ico { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: rgba(94,92,230,0.25); font-size: 1.2rem; }
+        .btn-borr .bnp-text strong { display: block; font-size: 0.92rem; } .btn-borr .bnp-text small { font-size: 0.7rem; color: var(--text-muted); }
+        .bp-overlay { padding: 14px; }
+        .bp-box { position: relative; width: min(1500px, 100%); height: min(940px, calc(100vh - 28px)); display: flex; flex-direction: column; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,0.5); overflow: hidden; }
+        .bp-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+        .bp-head h3 { margin: 0; font-size: 1.1rem; }
+        .bp-mes { font-weight: 800; color: var(--accent-light); }
+        .bp-head-acc { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+        .bp-box button { font-family: var(--font); font-size: 0.78rem; font-weight: 700; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-main); cursor: pointer; transition: 0.15s; }
+        .bp-box button:hover:not(:disabled) { border-color: var(--accent); }
+        .bp-box button:disabled { opacity: 0.4; cursor: default; }
+        .bp-box button.prim { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .bp-box button.peligro { color: #ff6961; }
+        .bp-box .ly-cerrar { padding: 0; }
+        .bp-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+        .bp-panel { overflow-y: auto; border-right: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 12px; background: var(--bg-card); }
+        .bp-sec { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--bg-panel); border: 1px solid var(--border); }
+        .bp-sec h4 { margin: 0; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent-light); display: flex; align-items: baseline; gap: 6px; }
+        .bp-sec h4 small { text-transform: none; letter-spacing: 0; color: var(--text-muted); font-weight: 600; }
+        .bp-sec label { display: flex; flex-direction: column; gap: 4px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+        .bp-sec select, .bp-sec input[type=number] { font-family: var(--font); font-size: 0.82rem; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-main); }
+        .bp-dur { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .bp-dur .bp-medio { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 6px; color: var(--text-main); }
+        .bp-medio input { accent-color: var(--accent); }
+        .bp-nuevo-res { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; min-height: 20px; }
+        .bp-nuevo-res i { width: 12px; height: 12px; border-radius: 3px; }
+        .bp-err { color: #ff6961; font-size: 0.72rem; }
+        .bp-bandeja { display: flex; flex-direction: column; gap: 6px; min-height: 48px; padding: 6px; border-radius: 10px; border: 1px dashed var(--border); transition: 0.15s; }
+        .bp-bandeja.drop { border-color: var(--accent); background: rgba(224,123,76,0.1); }
+        .bp-chip { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: var(--bg-cell); border: 1px solid var(--border); border-left: 5px solid var(--c); cursor: grab; touch-action: none; user-select: none; }
+        .bp-chip i { display: none; }
+        .bp-chip img { width: 26px; height: 26px; object-fit: contain; }
+        .bp-chip span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+        .bp-chip b { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bp-chip small { font-size: 0.66rem; color: var(--text-muted); }
+        .bp-chip button { padding: 2px 7px !important; font-size: 0.7rem !important; }
+        .bp-chip.sel { box-shadow: 0 0 0 2px var(--accent); }
+        .bp-vacio { font-size: 0.74rem; color: var(--text-muted); margin: 4px; }
+        .bp-sel-rango { font-size: 0.78rem; font-weight: 700; }
+        .bp-sel-len { display: flex; flex-direction: column; gap: 6px; font-size: 0.76rem; }
+        .bp-sel-len div { display: flex; gap: 4px; flex-wrap: wrap; }
+        .bp-sel-len button { padding: 4px 8px !important; }
+        .bp-sel-acc { display: flex; gap: 6px; flex-wrap: wrap; }
+        .bp-res-tot { font-size: 0.76rem; margin-bottom: 4px; }
+        .bp-res-fila { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 6px; align-items: center; font-size: 0.76rem; }
+        .bp-res-fila i { width: 12px; height: 12px; border-radius: 3px; }
+        .bp-res-fila small { color: var(--text-muted); min-width: 70px; text-align: right; }
+        .bp-av { font-size: 0.72rem; padding: 6px 8px; border-radius: 8px; margin-top: 4px; line-height: 1.3; }
+        .bp-av.err { background: rgba(255,69,58,0.12); color: #ff6961; border: 1px solid rgba(255,69,58,0.4); }
+        .bp-av.warn { background: rgba(255,159,10,0.12); color: var(--orange); border: 1px solid rgba(255,159,10,0.4); }
+        .bp-av.info { background: var(--bg-cell); color: var(--text-muted); border: 1px solid var(--border); }
+        .bp-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 12px; gap: 8px; }
+        .bp-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 0.74rem; color: var(--text-muted); }
+        .bp-tools label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-main); font-weight: 700; }
+        .bp-tools input { accent-color: var(--accent); }
+        .bp-grid-wrap { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-body); }
+        .bp-grid { border-collapse: collapse; width: 100%; min-width: 1100px; height: 100%; table-layout: fixed; }
+        .bp-grid th { position: sticky; top: 0; z-index: 2; background: var(--bg-card); font-size: 0.74rem; font-weight: 800; padding: 4px 0; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+        .bp-grid th small { display: block; font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; }
+        .bp-grid th.dom { color: #ff6961; } .bp-grid th.hoy { background: color-mix(in srgb, var(--accent) 25%, var(--bg-card)); }
+        .bp-grid thead th:first-child, .bp-grid th.bp-t { width: 54px; position: sticky; left: 0; z-index: 3; }
+        .bp-grid th.bp-t { background: var(--bg-card); font-size: 0.8rem; }
+        .bp-grid td { padding: 0; border-right: 1px solid var(--border); border-bottom: 2px solid var(--border); height: 33%; vertical-align: top; }
+        .bp-grid td { position: relative; }
+        .bp-h { height: 50%; min-height: 34px; position: relative; box-sizing: border-box; }
+        .bp-h.h1 { border-bottom: 1px dashed rgba(255,255,255,0.07); }
+        .bp-h.lock { background: repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 4px, transparent 4px 8px); }
+        .bp-h.ghost { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--gc, #888) 45%, transparent) 0 5px, color-mix(in srgb, var(--gc, #888) 15%, transparent) 5px 10px); }
+        .bp-h.blk { cursor: grab; touch-action: none; user-select: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -1px 0 rgba(0,0,0,0.25); }
+        .bp-h.blk.ini { box-shadow: inset 0 3px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(0,0,0,0.25); }
+        .bp-h.blk.fin { box-shadow: inset 0 -3px 0 rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.25); }
+        .bp-h.blk.ini.fin { box-shadow: inset 0 3px 0 rgba(255,255,255,0.85), inset 0 -3px 0 rgba(0,0,0,0.55); }
+        .bp-h.blk.sel { outline: 2px solid #fff; outline-offset: -2px; z-index: 1; }
+        .bp-h.choca::after, .bp-h.vencido::after { content: ''; position: absolute; inset: 0; border: 2px solid #ff453a; pointer-events: none; }
+        .bp-h.vencido { opacity: 0.6; }
+        .bp-lbl { position: absolute; left: 3px; top: 2px; right: 2px; display: flex; flex-direction: column; line-height: 1.05; pointer-events: none; z-index: 1; }
+        .bp-lbl b { font-size: 0.68rem; font-weight: 900; white-space: nowrap; }
+        .bp-lbl small { font-size: 0.56rem; font-weight: 800; opacity: 0.85; }
+        .bp-h.drop { background: rgba(48,209,88,0.45) !important; box-shadow: inset 0 0 0 1px #30d158 !important; }
+        .bp-h.drop-mal { background: rgba(255,69,58,0.45) !important; }
+        body.bp-arrastrando, body.bp-arrastrando * { cursor: grabbing !important; }
+        .bp-fantasma { position: fixed; z-index: 99999; pointer-events: none; display: flex; flex-direction: column; padding: 6px 10px; border-radius: 10px; background: var(--c); box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.76rem; transform: rotate(-3deg); }
+        .bp-fantasma small { font-size: 0.64rem; opacity: 0.85; }
+        .bp-fantasma[hidden], .bp-conf[hidden], .bp-sec[hidden] { display: none; }
+        .bp-ley { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.68rem; color: var(--text-muted); }
+        .bp-ley span { display: inline-flex; align-items: center; gap: 5px; }
+        .bp-ley i { width: 16px; height: 11px; border-radius: 3px; display: inline-block; }
+        .bp-ley .l-lock { background: repeating-linear-gradient(135deg, rgba(255,255,255,0.25) 0 3px, transparent 3px 6px); border: 1px solid var(--border); }
+        .bp-ley .l-ghost { background: repeating-linear-gradient(135deg, rgba(224,123,76,0.6) 0 3px, rgba(224,123,76,0.2) 3px 6px); }
+        .bp-ley .l-choca { border: 2px solid #ff453a; }
+        .bp-foot { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--border); }
+        .bp-foot span { margin-right: auto; font-size: 0.72rem; color: var(--text-muted); }
+        .bp-foot button { font-size: 0.84rem !important; padding: 9px 16px !important; }
+        .bp-conf { position: absolute; right: 18px; bottom: 64px; width: min(520px, calc(100% - 36px)); max-height: 70%; overflow-y: auto; padding: 16px; border-radius: 14px; background: var(--bg-panel); border: 1px solid var(--accent); box-shadow: 0 20px 60px rgba(0,0,0,0.55); z-index: 5; }
+        .bp-conf h4 { margin: 0 0 8px; }
+        .bp-conf p { font-size: 0.8rem; margin: 0 0 8px; }
+        .bp-conf-lista { display: flex; flex-direction: column; gap: 3px; margin: 8px 0; max-height: 220px; overflow-y: auto; font-size: 0.74rem; }
+        .bp-conf-lista div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 8px; border-radius: 6px; background: var(--bg-cell); }
+        .bp-conf-lista span { color: var(--text-muted); }
+        .bp-conf-acc { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+        .bp-banner { display: flex; align-items: center; gap: 10px; margin: 0 auto 12px; max-width: 1600px; padding: 10px 16px; border-radius: 14px; border: 1px dashed #5e5ce6; background: rgba(94,92,230,0.14); }
+        .bp-banner[hidden] { display: none; }
+        .bp-banner > div { display: flex; flex-direction: column; margin-right: auto; }
+        .bp-banner small { font-size: 0.72rem; color: var(--text-muted); }
+        .bp-banner button { font-family: var(--font); font-size: 0.8rem; font-weight: 700; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-main); cursor: pointer; }
+        .bp-banner button.prim { background: var(--accent); border-color: var(--accent); color: #fff; }
+        body.printing .bp-banner, body.printing .btn-borr { display: none !important; }
+        @media (max-width: 900px) {
+            .bp-overlay { padding: 0; }
+            .bp-box { height: 100vh; border-radius: 0; }
+            .bp-head { flex-wrap: wrap; padding: 10px 12px; }
+            .bp-head-acc { flex-basis: 100%; flex-wrap: wrap; }
+            .bp-head-acc .ly-cerrar { margin-left: auto; }
+            .bp-cuerpo { display: block; overflow-y: auto; }
+            .bp-panel { border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+            .bp-main { height: 470px; }
+            .bp-head-acc button:not(.ly-cerrar) { padding: 6px 8px; font-size: 0.7rem; }
+            .bp-foot { flex-wrap: wrap; } .bp-foot span { flex-basis: 100%; }
+            .bp-banner { flex-wrap: wrap; margin: 0 12px 12px; }
+        }
+        .jf-turnos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 10px; border-radius: 10px; background: var(--bg-cell); border: 1px solid var(--border); max-height: 190px; overflow-y: auto; }
+        .jf-tchip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); font-family: var(--font); font-size: 0.74rem; cursor: pointer; border-left: 4px solid var(--text-muted); transition: 0.15s; }
+        .jf-tchip.jt-desvio { border-left-color: var(--red); } .jf-tchip.jt-parcial { border-left-color: var(--orange); } .jf-tchip.jt-noplan { border-left-color: #bf5af2; }
+        .jf-tchip.on b::before { content: '✓ '; }
+        .jf-tchip small { font-size: 0.62rem; color: #bf5af2; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .jf-tchip.on { background: color-mix(in srgb, var(--accent) 22%, var(--bg-panel)); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+        .jf-tacc { flex-basis: 100%; display: flex; gap: 6px; margin-top: 2px; }
+        .jf-tacc button { font-family: var(--font); font-size: 0.68rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; }
+        .jf-tacc button:hover { color: var(--text-main); border-color: var(--accent); }
+        .jf-recorrido { display: flex; align-items: center; gap: 10px; margin: -4px 0 10px; padding: 6px 12px; border-radius: 10px; background: rgba(255,159,10,0.12); border: 1px solid rgba(255,159,10,0.45); font-size: 0.76rem; }
+        .jf-recorrido b { color: var(--orange); } .jf-recorrido em { margin-left: auto; font-style: normal; color: var(--green); font-weight: 700; }
+        .cs-pend { margin: 4px 0 14px; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,69,58,0.55); background: rgba(255,69,58,0.07); }
+        .cs-pend.ok { border-color: rgba(48,209,88,0.5); background: rgba(48,209,88,0.08); font-size: 0.82rem; font-weight: 700; color: var(--green); }
+        .cs-pend-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .cs-pend-cab b { color: #ff6961; font-size: 0.9rem; }
+        .cs-pend-cab button { margin-left: auto; font-family: var(--font); font-weight: 800; padding: 7px 14px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+        .cs-pend-lista { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+        .cs-pend-lista button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; font-family: var(--font); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-main); cursor: pointer; font-size: 0.78rem; font-weight: 700; }
+        .cs-pend-lista button small { color: var(--text-muted); font-weight: 600; }
+        .cs-pend-lista button:hover { border-color: var(--accent); }
+        .kc-just { margin-left: 8px; font-family: var(--font); font-size: 0.66rem; font-weight: 800; text-transform: none; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,69,58,0.6); background: rgba(255,69,58,0.14); color: #ff6961; cursor: pointer; }
+        .kc-just:hover { background: rgba(255,69,58,0.28); }
         .pi-sub { font-size: 0.8rem; color: var(--text-muted); margin: 4px 0 12px; }
         .pi-lista { display: flex; flex-direction: column; gap: 6px; }
         .jf-box label.pi-op, .jf-box .pi-sub-op label { text-transform: none; letter-spacing: 0; margin: 0; font-size: inherit; color: var(--text-main); font-weight: 600; }
@@ -1223,8 +1367,23 @@
         .gh-lado > div { display: flex; align-items: center; justify-content: center; font-size: 0.66rem; font-weight: 900; letter-spacing: 0.5px; text-align: center; }
         .gh-l-cab { height: 58px; color: var(--text-muted); } .gh-l-plan { height: 64px; color: var(--text-main); border-top: 1px solid var(--border); }
         .gh-l-est { height: 22px; color: var(--text-muted); font-size: 0.58rem !important; } .gh-l-real { height: 64px; color: var(--accent-light); border-bottom: 0; }
+        .gh-l-jus { height: 28px; color: var(--text-muted); font-size: 0.56rem !important; border-top: 1px solid var(--border); }
+        .gh-jus { top: 208px; height: 28px; border-top: 1px solid var(--border); }
+        .gh-jb { position: absolute; top: 4px; bottom: 4px; border-radius: 6px; display: flex; align-items: center; padding: 0 8px; gap: 4px; overflow: hidden; font-size: 0.66rem; font-weight: 800; white-space: nowrap; border: 1px solid; }
+        body.modo-produccion .gh-jb { cursor: pointer; }
+        .gh-jb i { position: absolute; top: 0; bottom: 0; opacity: 0.55; }
+        .gh-jb i.pe { background: repeating-linear-gradient(135deg, rgba(255,69,58,0.55) 0 4px, transparent 4px 8px); }
+        .gh-jb i.ok { background: rgba(48,209,88,0.28); }
+        .gh-jb i.pr { background: rgba(191,90,242,0.35); }
+        .gh-jb span { position: relative; text-overflow: ellipsis; overflow: hidden; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+        .gh-jb.ok { border-color: rgba(48,209,88,0.7); background: rgba(48,209,88,0.1); color: var(--green); }
+        .gh-jb.pend { border-color: rgba(255,69,58,0.8); border-style: dashed; background: rgba(255,69,58,0.08); color: #ff6961; }
+        .gh-jb.par { border-color: rgba(255,159,10,0.8); border-style: dashed; background: rgba(255,159,10,0.08); color: var(--orange); }
+        body.modo-produccion .gh-jb:hover { filter: brightness(1.25); box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+        .gh-jb.flash, .gh-st.flash { animation: ghFlash 1.4s ease 2; }
+        @keyframes ghFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,214,10,0); } 40% { box-shadow: 0 0 0 4px rgba(255,214,10,0.9); } }
         .gh-scroll { flex: 1; overflow-x: auto; overflow-y: hidden; scroll-behavior: auto; }
-        .gh-lienzo { position: relative; height: 208px; background-image: repeating-linear-gradient(to right, rgba(255,255,255,0.09) 0 1px, transparent 1px calc(var(--z) * 8)), repeating-linear-gradient(to right, rgba(255,255,255,0.03) 0 1px, transparent 1px var(--z)); }
+        .gh-lienzo { position: relative; height: 236px; background-image: repeating-linear-gradient(to right, rgba(255,255,255,0.09) 0 1px, transparent 1px calc(var(--z) * 8)), repeating-linear-gradient(to right, rgba(255,255,255,0.03) 0 1px, transparent 1px var(--z)); }
         .gh-bandas { position: absolute; inset: 0; pointer-events: none; }
         .gh-banda { position: absolute; top: 0; bottom: 0; border-left: 3px solid rgba(255,255,255,0.5); }
         .gh-banda.par { background: rgba(255,255,255,0.035); }
@@ -1610,6 +1769,7 @@
                     <span class="bnp-icon"><img src="img/moldes/H12.png" alt="" onerror="this.style.display='none'"><span class="bnp-plus">+</span></span>
                     <span class="bnp-text"><strong>Planificar</strong><small>Nuevo plan · modificar</small></span>
                 </a>
+                <button class="btn-borr solo-prod" onclick="abrirBorrador()" title="Armar un borrador de planificación arrastrando bloques al calendario"><span class="bb-ico">🧩</span><span class="bnp-text"><strong>Borrador</strong><small>Armar y arrastrar</small></span></button>
                 <button class="icon-btn" id="btnModo" onclick="abrirModos()" title="Modo edición (Producción / Comercial)" aria-label="Modo edición">⚙️</button>
                 <button class="icon-btn" onclick="toggleTheme()" title="Tema claro / oscuro" aria-label="Cambiar tema">🌓</button>
             </div>
@@ -1641,6 +1801,7 @@
 
     <div class="pr-pag1" id="printPag1">
     <div class="kpi-container" id="kpiContainer"></div>
+    <div class="bp-banner" id="bpBanner" hidden></div>
     <div class="prisma-bar" id="prismaBar" hidden>
         <span>Planificación a mostrar:</span>
         <div class="anim-seg" role="radiogroup" aria-label="Vista de turnos modificados">
@@ -1667,6 +1828,45 @@
             <div class="jf-acciones"><button onclick="cerrarOpcImpresion()">Cancelar</button><button class="prim" id="piOk" onclick="confirmarImpresion()">🖨️ Imprimir</button></div>
         </div>
     </div>
+    <div class="jf-overlay bp-overlay" id="borrModal">
+        <div class="bp-box" role="dialog" aria-modal="true" aria-labelledby="bpTitulo">
+            <div class="bp-head">
+                <h3 id="bpTitulo">🧩 Borrador de planificación</h3><span class="bp-mes" id="bpMes"></span>
+                <div class="bp-head-acc"><button id="bpDeshacer" onclick="bpDeshacer()" title="Deshacer (Ctrl+Z)">↶ Deshacer</button><button onclick="bpCompactar()" title="Quita los huecos entre bloques">⇤ Compactar</button><button onclick="bpVaciar()">🗑 Vaciar</button><button class="ly-cerrar" onclick="cerrarBorrador()" aria-label="Cerrar">✕</button></div>
+            </div>
+            <div class="bp-cuerpo">
+                <aside class="bp-panel">
+                    <section class="bp-sec">
+                        <h4>1 · Nuevo bloque</h4>
+                        <label>Tipo de ladrillo<select id="bpTipo" onchange="bpLlenarMoldes()"></select></label>
+                        <label>Molde<select id="bpMolde" onchange="bpResumenNuevo()"></select></label>
+                        <div class="bp-dur">
+                            <label>Días<input type="number" id="bpDias" min="0" max="31" value="1" oninput="bpResumenNuevo()"></label>
+                            <label>Turnos<input type="number" id="bpTurnos" min="0" max="2" value="0" oninput="bpResumenNuevo()"></label>
+                            <label class="bp-medio"><input type="checkbox" id="bpMedio" onchange="bpResumenNuevo()"> + ½ turno</label>
+                        </div>
+                        <div class="bp-nuevo-res" id="bpNuevoRes"></div>
+                        <button class="prim" onclick="bpCrear()">➕ Crear bloque</button>
+                    </section>
+                    <section class="bp-sec">
+                        <h4>2 · Bandeja <small>arrastrá al calendario</small></h4>
+                        <div class="bp-bandeja" id="bpBandeja"></div>
+                        <button onclick="bpAutoColocar()">⤵ Colocar todo en orden</button>
+                    </section>
+                    <section class="bp-sec" id="bpSelSec" hidden><h4>Bloque seleccionado</h4><div id="bpSel"></div></section>
+                    <section class="bp-sec"><h4>Resumen</h4><div id="bpResumen"></div></section>
+                </aside>
+                <div class="bp-main">
+                    <div class="bp-tools"><label><input type="checkbox" id="bpVerPlan" checked onchange="bpRender()"> Mostrar plan vigente</label><span>Arrastrá los bloques · la mitad de abajo de un turno = desde las 4 h · soltar sobre un bloque lo intercala · clic para editar · arrastrar a la bandeja para sacarlo</span></div>
+                    <div class="bp-grid-wrap" id="bpGridWrap"></div>
+                    <div class="bp-ley"><span><i class="l-lock"></i>Turno pasado / en curso</span><span><i class="l-ghost"></i>Plan vigente</span><span><i class="l-choca"></i>Se superpone con el plan vigente</span></div>
+                </div>
+            </div>
+            <div class="bp-foot"><span id="bpMsg">El borrador se guarda en este navegador.</span><button onclick="bpVistaPrevia()">👁 Vista previa en el calendario</button><button class="prim" onclick="bpConfirmarGenerar()">✅ Generar planificación</button></div>
+            <div class="bp-conf" id="bpConf" hidden></div>
+        </div>
+    </div>
+    <div class="bp-fantasma" id="bpFantasma" hidden></div>
     <div class="tt" id="tooltip" role="tooltip"></div>
     <div class="analisis-info" id="analisisInfo"></div>
     <div class="recs-info desvios-info nec-info" id="necesInfo"></div>
@@ -1678,13 +1878,15 @@
     <div class="jf-overlay" id="justifModal" onclick="if (event.target === this) cerrarJustificacion()">
         <div class="jf-box" role="dialog" aria-modal="true" aria-labelledby="jfTitulo">
             <h3 id="jfTitulo">📝 Justificar desvío</h3>
+            <div class="jf-recorrido" id="jfRecorrido" hidden></div>
             <div class="jf-resumen" id="jfResumen"></div>
             <div id="jfAlcanceWrap" hidden>
                 <label>Alcance</label>
                 <div class="jf-alcance">
                     <label><input type="radio" name="jfAlcance" value="Bloque" checked><span>Todo el bloque <small id="jfAlcanceBloque"></small></span></label>
-                    <label><input type="radio" name="jfAlcance" value="Turno"><span>Sólo este turno <small id="jfAlcanceTurno"></small></span></label>
+                    <label><input type="radio" name="jfAlcance" value="Turno"><span>Turnos elegidos <small id="jfAlcanceTurno"></small></span></label>
                 </div>
+                <div class="jf-turnos" id="jfTurnos" hidden></div>
             </div>
             <div id="jfSectorWrap">
                 <label for="jfSector">Sector responsable</label>
@@ -1698,6 +1900,7 @@
             <textarea id="jfDetalle" maxlength="1500" placeholder="¿Qué pasó y por qué no se cumplió lo planificado?"></textarea>
             <div class="jf-acciones">
                 <button onclick="cerrarJustificacion()">Cancelar</button>
+                <button id="jfSaltar" hidden onclick="saltarPendiente()">Saltar ›</button>
                 <button class="prim" id="jfGuardar" onclick="guardarJustificacion()">Guardar</button>
             </div>
             <div class="jf-msg" id="jfMsg"></div>
@@ -2524,6 +2727,29 @@
             const lbl = w > 34 ? `<b>${escAttr(m.baseName)}${w > 56 ? `<small>·${m.number}</small>` : ''}</b>` : '';
             return `<div class="gh-seg ${cls}" style="left:${(seg.x0 * z).toFixed(1)}px;width:${Math.max(1, w).toFixed(1)}px;--c:${col};color:${txt}" title="${escAttr(tip)}" onclick="abrirGantt('${seg.desde.ds}')"><span class="gh-lbl">${img}${lbl}</span>${w > 110 ? `<span>${fmtDias(seg.h)} h</span>` : ''}</div>`;
         }
+        function ghJustificaciones(dias, z, off) {
+            if (!dias.length) return '';
+            const idx = new Map(dias.map((d, i) => [d, i]));
+            const xDe = k => { const i = idx.get(k.slice(0, 10)); return i === undefined ? null : i * 24 + off[k.slice(-2)]; };
+            const ed = modo === 'produccion';
+            let h = '';
+            desviosMes.lista.forEach(e => {
+                const xs = e.keys.map(xDe).filter(x => x !== null);
+                if (!xs.length) return;
+                const rbk = e.rb ? [key(e.rb.desde.fecha, e.rb.desde.turno), key(e.rb.hasta.fecha, e.rb.hasta.turno)].map(xDe) : [null, null];
+                const x0 = Math.min(...xs), x1 = Math.max(...xs) + 8;
+                const r0 = rbk[0] !== null ? Math.min(rbk[0], x0) : x0, r1 = rbk[1] !== null ? Math.max(rbk[1] + 8, x1) : x1;
+                const j = e.just;
+                const propias = e.keys.filter(k => moldesExt.justTurno.has(k) || justMod(k));
+                const pend = e.pendientes.length;
+                const est = pend ? (pend < e.turnos ? 'par' : 'pend') : 'ok';
+                const txt = j ? `📝 ${j.motivo}` : pend ? `⚠ Sin justificar${e.turnos > 1 ? ` · ${pend}/${e.turnos}` : ''}` : '📝 Por turno';
+                const w = (r1 - r0) * z;
+                const tip = `Bloque real: ${textoBloqueReal(e)}\nDesvíos: ${e.turnos} turno${e.turnos > 1 ? 's' : ''} (${fechaCorta(e.fecha)} ${e.turno} → ${fechaCorta(e.hasta.fecha)} ${e.hasta.turno})\n${j ? `Justificación del bloque: ${j.motivo}${j.sector ? ' · ' + j.sector : ''}` : 'Bloque sin justificación general'}${propias.length ? `\n${propias.length} turno${propias.length > 1 ? 's' : ''} con justificación propia` : ''}${ed ? '\nClic para justificar' : ''}`;
+                h += `<div class="gh-jb ${est}" data-jk="${e.k}" style="left:${(r0 * z).toFixed(1)}px;width:${Math.max(4, w).toFixed(1)}px" title="${escAttr(tip)}"${ed ? ` onclick="abrirJustificacion('${e.pendientes[0] || e.k}')"` : ''}>${e.keys.map(k => { const x = xDe(k); return x === null ? '' : `<i class="${moldesExt.justTurno.has(k) || justMod(k) ? 'pr' : justDe(k, e) ? 'ok' : 'pe'}" style="left:${((x - r0) * z).toFixed(1)}px;width:${(8 * z).toFixed(1)}px"></i>`; }).join('')}${w > 60 ? `<span>${escAttr(txt)}</span>` : ''}</div>`;
+            });
+            return h;
+        }
         function ganttHorasHtml(year, month, tnDias) {
             const mes = `${year}-${String(month + 1).padStart(2, '0')}`;
             const def = ghRangoDefecto(year, month);
@@ -2567,7 +2793,7 @@
                     <div class="gh-ley"><span><i class="gh-ley-plan"></i>Plan</span><span><i class="gh-ley-real"></i>Real</span><span><i class="ok"></i>Cumplió</span><span><i class="par"></i>Parcial</span><span><i class="mal"></i>Desvío</span><span><i class="np"></i>Sin plan</span></div>
                 </div>
                 <div class="gh-cuerpo">
-                    <div class="gh-lado"><div class="gh-l-cab">Día / hora</div><div class="gh-l-plan">PLAN</div><div class="gh-l-est">Resultado</div><div class="gh-l-real">REAL</div></div>
+                    <div class="gh-lado"><div class="gh-l-cab">Día / hora</div><div class="gh-l-plan">PLAN</div><div class="gh-l-est">Resultado</div><div class="gh-l-real">REAL</div><div class="gh-l-jus" title="Justificación de los desvíos por bloque de producción real">JUSTIF.</div></div>
                     <div class="gh-scroll" id="ghScroll"><div class="gh-lienzo" style="width:${W}px">`;
             html += '<div class="gh-dias">' + dias.map((ds, i) => {
                 const d = new Date(ds + 'T00:00:00'), info = tnDias ? tnDias[ds] : null;
@@ -2580,9 +2806,12 @@
             const ico = { cumplido: '✓', parcial: '◐', desvio: '✕', noplan: '➕' };
             html += '<div class="gh-fila gh-est">' + est.map(e => {
                 const j = justDe(e.k, desviosMes.porTurno.get(e.k));
-                return `<div class="gh-st st-${e.ev.status}" style="left:${e.x * z}px;width:${8 * z}px" title="${escAttr(`${fechaCorta(e.ds)} ${e.t} · ${e.ev.msg || e.ev.status}${j ? `\n📝 ${j.motivo}${j.sector ? ' · ' + j.sector : ''}` : ''}`)}" onclick="abrirGantt('${e.ds}')">${8 * z >= 26 ? ico[e.ev.status] || '' : ''}${j && 8 * z >= 44 ? '<em>💬</em>' : ''}</div>`;
+                const dv = desviosMes.porTurno.get(e.k);
+                const clic = dv && modo === 'produccion' ? `abrirJustificacion('${e.k}')` : `abrirGantt('${e.ds}')`;
+                return `<div class="gh-st st-${e.ev.status}" data-jk="${e.k}" style="left:${e.x * z}px;width:${8 * z}px" title="${escAttr(`${fechaCorta(e.ds)} ${e.t} · ${e.ev.msg || e.ev.status}${j ? `\n📝 ${j.motivo}${j.sector ? ' · ' + j.sector : ''}` : dv ? '\nSin justificar' : ''}${dv && modo === 'produccion' ? '\nClic para justificar' : ''}`)}" onclick="${clic}">${8 * z >= 26 ? ico[e.ev.status] || '' : ''}${j && 8 * z >= 44 ? '<em>💬</em>' : ''}</div>`;
             }).join('') + '</div>';
             html += '<div class="gh-fila gh-real">' + ghFusionar(realS).map(sg => ghBarra(sg, z, 'real')).join('') + '</div>';
+            html += '<div class="gh-fila gh-jus">' + ghJustificaciones(dias, z, off) + '</div>';
             const iHoy = dias.indexOf(hoy);
             if (iHoy >= 0) { const h0 = new Date(`${hoy}T00:00:00`); h0.setHours(h0.getHours() - 2); const xh = (iHoy * 24 + Math.max(0, Math.min(24, (ahora - h0) / 3600000))) * z; html += `<div class="gh-ahora" style="left:${xh.toFixed(1)}px"><span>${horaTxt(ahora.getHours() + ahora.getMinutes() / 60)}</span></div>`; }
             html += '</div></div></div>';
@@ -2658,18 +2887,30 @@
         function fmtTn0(tn) { return Math.round(tn).toLocaleString('es-AR'); }
         function claseRatio(r) { return r === null ? '' : r >= 0.95 ? 'rt-ok' : r >= 0.8 ? 'rt-mid' : 'rt-low'; }
 
+        function identRealTurno(k) {
+            const seq = getProdSeq(realData[k]);
+            if (!seq.length) return { id: 'sin', m: null };
+            const props = proporcionCambio(k, seq) || seq.map(() => 1 / seq.length);
+            let mi = 0;
+            props.forEach((p, i) => { if (p > props[mi] + 1e-9) mi = i; });
+            return { id: idSeq(seq[mi]), m: seq[mi] };
+        }
+
         function calcularDesvios(year, month) {
             const lista = [], porInicio = new Map(), porTurno = new Map();
             const dias = new Date(year, month + 1, 0).getDate();
             const peso = { desvio: 3, parcial: 2, noplan: 1 };
-            let previo = null;
+            let rb = null, previo = null;
             for (let d = 1; d <= dias; d++) {
                 const ds = formatYYYYMMDD(new Date(year, month, d));
                 for (const t of TURNOS) {
-                    if (estadoTurno(ds, t) !== 'pasado') { previo = null; continue; }
+                    if (estadoTurno(ds, t) !== 'pasado') { rb = null; previo = null; continue; }
                     const k = key(ds, t);
+                    const idr = identRealTurno(k);
+                    if (!rb || rb.id !== idr.id) { rb = { id: idr.id, m: idr.m, desde: { fecha: ds, turno: t }, hasta: { fecha: ds, turno: t }, n: 0 }; previo = null; }
+                    rb.hasta = { fecha: ds, turno: t }; rb.n++;
                     const ev = evaluarProduccion(ds, t);
-                    if (!peso[ev.status]) { previo = null; continue; }
+                    if (!peso[ev.status]) continue;
                     const plan = seqTexto(getProdSeq(planData[k]));
                     const real = seqTexto(getProdSeq(realData[k]));
                     if (previo) {
@@ -2682,7 +2923,7 @@
                         porTurno.set(k, previo);
                         continue;
                     }
-                    previo = { k, fecha: ds, turno: t, planes: [plan], reales: [real], status: ev.status, turnos: 1, hasta: { fecha: ds, turno: t }, keys: [k] };
+                    previo = { k, fecha: ds, turno: t, planes: [plan], reales: [real], status: ev.status, turnos: 1, hasta: { fecha: ds, turno: t }, keys: [k], rb };
                     lista.push(previo);
                     porInicio.set(k, previo);
                     porTurno.set(k, previo);
@@ -2695,8 +2936,16 @@
                 e.just = kj ? moldesExt.justif.get(kj) : null;
                 if (!e.just && e.keys.every(x => moldesExt.justTurno.has(x) || justMod(x))) e.just = justDe(e.k, null);
                 e.kJust = kj || e.k;
+                e.pendientes = e.keys.filter(x => !justDe(x, e));
             });
             return { lista, porInicio, porTurno };
+        }
+
+        function textoBloqueReal(e) {
+            if (!e || !e.rb) return '';
+            const r = e.rb;
+            const nom = r.m ? `${nombreProducto(r.m)} (${r.m.number})` : 'Sin producción';
+            return `${nom} · ${fechaCorta(r.desde.fecha)} ${r.desde.turno} → ${fechaCorta(r.hasta.fecha)} ${r.hasta.turno} (${r.n} turno${r.n > 1 ? 's' : ''})`;
         }
 
         function analisisCausas(year, month) {
@@ -2737,7 +2986,7 @@
             if (!nEval) return '';
             if (!an.turnos) return `<div class="kpi-card kpi-causas" style="--kc:var(--green)"><div class="kpi-label">🔎 Causas de desvío</div><div class="kpi-sub">Sin desvíos ni modificaciones en los turnos cerrados del mes</div></div>`;
             const sinJ = an.motivos.find(m => m.nombre === 'Sin justificar');
-            return `<div class="kpi-card kpi-causas" style="--kc:#5e5ce6" onclick="abrirCausas()" role="button" title="Clic para ver el detalle"><div class="kpi-label">🔎 Causas de desvío <small style="font-weight:600;text-transform:none">· ${fmtTurnos(an.turnos)} turnos con desvío o modificación · −${(an.total / nEval * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} pts${sinJ ? ` · ${Math.round(sinJ.pct * 100)}% sin justificar` : ''}</small></div>
+            return `<div class="kpi-card kpi-causas" style="--kc:#5e5ce6" onclick="abrirCausas()" role="button" title="Clic para ver el detalle"><div class="kpi-label">🔎 Causas de desvío <small style="font-weight:600;text-transform:none">· ${fmtTurnos(an.turnos)} turnos con desvío o modificación · −${(an.total / nEval * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} pts${sinJ ? ` · ${Math.round(sinJ.pct * 100)}% sin justificar` : ''}${sinJ && modo === 'produccion' ? `<button class="kc-just" onclick="event.stopPropagation(); iniciarRecorrido()">📝 Justificar pendientes ›</button>` : ''}</small></div>
                 <div class="kc-grid"><div><div class="kc-sub">Principales motivos</div>${an.motivos.slice(0, 4).map(c => filaCausa(c, nEval, '')).join('')}</div><div><div class="kc-sub">Sector responsable</div>${an.sectores.slice(0, 5).map(c => filaCausa(c, nEval, 'sec')).join('')}</div></div></div>`;
         }
 
@@ -2757,10 +3006,99 @@
                     return `<div class="ca-fila"><span><b>${escAttr(s.nombre)}</b></span><span>${mot ? escAttr(mot.m) : '–'}</span><span class="num">${fmtTurnos(s.turnos)}</span><span class="num">${Math.round(s.pct * 100)}%</span></div>`;
                 }).join('')}</div>`;
             }
-            document.getElementById('csCuerpo').innerHTML = !an.turnos ? '<p class="modos-sub">Sin desvíos ni modificaciones en los turnos cerrados del mes.</p>' : `<p class="modos-sub">Turnos cerrados con desvío o con modificación del plan, según la causa y el sector registrados (las pruebas no se consideran). La participación es por turnos; los puntos son los de cumplimiento perdidos. Total: <b>${fmtTurnos(an.turnos)} turnos</b> · <b>−${(an.total / Math.max(1, nEval) * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} pts</b>.</p>${tabla('Por motivo', an.motivos, '')}${tabla('Por sector responsable', an.sectores, 'sec')}${cruce}`;
+            document.getElementById('csCuerpo').innerHTML = htmlPendientes() + (!an.turnos ? '<p class="modos-sub">Sin desvíos ni modificaciones en los turnos cerrados del mes.</p>' : `<p class="modos-sub">Turnos cerrados con desvío o con modificación del plan, según la causa y el sector registrados (las pruebas no se consideran). La participación es por turnos; los puntos son los de cumplimiento perdidos. Total: <b>${fmtTurnos(an.turnos)} turnos</b> · <b>−${(an.total / Math.max(1, nEval) * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} pts</b>.</p>${tabla('Por motivo', an.motivos, '')}${tabla('Por sector responsable', an.sectores, 'sec')}${cruce}`);
             document.getElementById('causasModal').classList.add('open');
         }
         function cerrarCausas() { document.getElementById('causasModal').classList.remove('open'); }
+
+        let recorrido = null;
+        function pendientesJustificar() {
+            const out = [];
+            desviosMes.lista.forEach(e => { if (e.pendientes && e.pendientes.length) out.push({ tipo: 'desvio', k: e.pendientes[0], e, orden: e.pendientes[0] }); });
+            const year = currentDate.getFullYear(), month = currentDate.getMonth();
+            const vistos = new Set();
+            for (let d = 1; d <= new Date(year, month + 1, 0).getDate(); d++) {
+                const ds = formatYYYYMMDD(new Date(year, month, d));
+                TURNOS.forEach(t => {
+                    if (estadoTurno(ds, t) !== 'pasado') return;
+                    const k = key(ds, t);
+                    const mods = modTurnos.get(k);
+                    if (!mods || !mods.length || mods.some(x => x.motivo)) return;
+                    const m = mods[mods.length - 1];
+                    if (!m.id || vistos.has(m.id)) return;
+                    vistos.add(m.id);
+                    out.push({ tipo: 'mod', id: m.id, m, k, orden: k });
+                });
+            }
+            return out.sort((a, b) => a.orden.localeCompare(b.orden));
+        }
+        function textoPendiente(p) {
+            if (p.tipo === 'mod') return { t: `✏️ Modificación · ${p.m.tipo}`, d: `${fechaCorta(p.m.fi)} ${p.m.ti} → ${fechaCorta(p.m.ff)} ${p.m.tf}` };
+            const e = p.e;
+            return { t: `⚠ Desvío · ${e.rb && e.rb.m ? nombreProducto(e.rb.m) + ' (' + e.rb.m.number + ')' : 'sin producción'}`, d: `${fechaCorta(e.fecha)} ${e.turno}${e.turnos > 1 ? ` → ${fechaCorta(e.hasta.fecha)} ${e.hasta.turno}` : ''} · ${e.pendientes.length} de ${e.turnos} turno${e.turnos > 1 ? 's' : ''} sin justificar` };
+        }
+        function htmlPendientes() {
+            if (modo !== 'produccion') return '';
+            const pend = pendientesJustificar();
+            if (!pend.length) return '<div class="cs-pend ok">✅ Todos los desvíos y modificaciones de los turnos cerrados están justificados.</div>';
+            return `<div class="cs-pend" id="csPend"><div class="cs-pend-cab"><b>⚠ Falta justificar ${pend.length} bloque${pend.length > 1 ? 's' : ''}</b><button class="prim" onclick="iniciarRecorrido()">Justificar ahora ›</button></div><div class="cs-pend-lista">${pend.map((p, i) => { const x = textoPendiente(p); return `<button onclick="iniciarRecorrido(${i})"><span>${escAttr(x.t)}</span><small>${escAttr(x.d)}</small></button>`; }).join('')}</div></div>`;
+        }
+        function iniciarRecorrido(desde) {
+            const pend = pendientesJustificar();
+            if (!pend.length) { toast('✅ No hay nada pendiente de justificar', 'ok'); return; }
+            const i = Math.max(0, Math.min(pend.length - 1, desde || 0));
+            recorrido = { hechos: 0, total: pend.length, omitidos: new Set(pend.slice(0, i).map(clavePend)) };
+            cerrarCausas();
+            abrirPendiente(pend[i]);
+        }
+        function clavePend(p) { return p.tipo === 'mod' ? 'm' + p.id : 'd' + p.e.k; }
+        function abrirPendiente(p) {
+            if (p.tipo === 'mod') abrirCausaMod(p.id); else abrirJustificacion(p.k);
+            const restantes = pendientesJustificar().filter(x => !recorrido.omitidos.has(clavePend(x))).length;
+            const r = document.getElementById('jfRecorrido');
+            r.hidden = false;
+            r.innerHTML = `<span>Pendientes de justificar</span><b>${restantes} restante${restantes === 1 ? '' : 's'}</b>${recorrido.hechos ? `<em>✅ ${recorrido.hechos} hecho${recorrido.hechos === 1 ? '' : 's'}</em>` : ''}`;
+            document.getElementById('jfSaltar').hidden = false;
+            if (p.tipo === 'desvio' && currentView === 'cumpl') irAlTurnoGantt(p.k);
+        }
+        function siguientePendiente() {
+            if (!recorrido) return null;
+            return pendientesJustificar().find(x => !recorrido.omitidos.has(clavePend(x))) || null;
+        }
+        function continuarRecorrido() {
+            if (!recorrido) return;
+            recorrido.hechos++;
+            const p = siguientePendiente();
+            if (!p) { terminarRecorrido(true); return; }
+            setTimeout(() => abrirPendiente(p), 150);
+        }
+        function saltarPendiente() {
+            if (!recorrido || !justifActual) return;
+            const ja = justifActual;
+            recorrido.omitidos.add(ja.tipo === 'Modificacion' ? 'm' + ja.m.id : 'd' + ja.ep.k);
+            document.getElementById('justifModal').classList.remove('open'); justifActual = null;
+            const p = siguientePendiente();
+            if (!p) { terminarRecorrido(true); return; }
+            setTimeout(() => abrirPendiente(p), 120);
+        }
+        function terminarRecorrido(fin) {
+            const r = recorrido;
+            recorrido = null;
+            document.getElementById('jfRecorrido').hidden = true;
+            document.getElementById('jfSaltar').hidden = true;
+            if (!r) return;
+            const quedan = pendientesJustificar().length;
+            if (fin) toast(quedan ? `📝 ${r.hechos} justificado${r.hechos === 1 ? '' : 's'} · quedan ${quedan} pendiente${quedan === 1 ? '' : 's'}` : '✅ Todo justificado', quedan ? 'warn' : 'ok');
+        }
+        function irAlTurnoGantt(k) {
+            const sc = document.getElementById('ghScroll');
+            if (!sc) return;
+            const ds = k.slice(0, 10);
+            if (ds < gh.desde || ds > gh.hasta) { if (ds < gh.desde) gh.desde = ds; else gh.hasta = ds; gh.scroll = null; renderGantt(); }
+            const sc2 = document.getElementById('ghScroll');
+            const el = sc2 && sc2.querySelector(`[data-jk="${k}"]`);
+            if (el) { sc2.scrollTo({ left: Math.max(0, el.offsetLeft - sc2.clientWidth / 3), behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+        }
 
         let catTipo = 'Sector';
         function abrirCatalogo() {
@@ -3387,6 +3725,8 @@
 
         function planVista() { return leerVistaPrisma() === 'orig' ? (planBase || planData) : (planUltimo || planData); }
         function renderGantt() {
+            bpBanner();
+            if (currentView === 'plan' && !printState && borrPreview && borr && borr.mes === mesClave()) return conPlan(bpDatosVista(), renderGanttInterno);
             if (currentView === 'plan' && !printState) return conPlan(planVista(), renderGanttInterno);
             return renderGanttInterno();
         }
@@ -3863,7 +4203,7 @@
                 const pct = nEval > 0 ? Math.round(sumScore / nEval * 100) : 0;
                 const pctPr = pruebasEval > 0 ? Math.round(pruebasHechas / pruebasEval * 100) : null;
                 const pctTn = res.planComp > 0 ? Math.round(res.realTotal / res.planComp * 100) : null;
-                h += `<div class="kpi-card kpi-main" style="--kc:${colorPct(pct)}"><div class="kpi-label">🏭 Cumplimiento de producción</div><div class="kpi-value">${pct}%</div><div class="kpi-ring"><span style="width:${pct}%"></span></div><div class="kpi-sub" title="Turnos planificados ya cerrados, evaluados contra el plan (los turnos cortos cuentan según sus horas). Trabajados: turnos con producción real, según las horas de Bal-Paradas (igual que la fila T. acum. del calendario).">Promedio de ${fmtTurnos(nEval)} turnos planificados cerrados${ultCerr ? ` (hasta ${ultCerr})` : ''} · ${fmtTurnos(tTrab)} trabajados<br>✅ ${fmtTurnos(nCump)} · ⚠️ ${fmtTurnos(nParc)} · ❌ ${fmtTurnos(nDesv)}${nNoPlan ? ` · ➕ ${nNoPlan} sin plan` : ''}</div>${htmlInfluencia(perdCom, perdProd, nEval)}</div>`;
+                h += `<div class="kpi-card kpi-main" style="--kc:${colorPct(pct)}"><div class="kpi-label">🏭 Cumplimiento de planificación</div><div class="kpi-value">${pct}%</div><div class="kpi-ring"><span style="width:${pct}%"></span></div><div class="kpi-sub" title="Turnos planificados ya cerrados, evaluados contra el plan (los turnos cortos cuentan según sus horas). Trabajados: turnos con producción real, según las horas de Bal-Paradas (igual que la fila T. acum. del calendario).">Promedio de ${fmtTurnos(nEval)} turnos planificados cerrados${ultCerr ? ` (hasta ${ultCerr})` : ''} · ${fmtTurnos(tTrab)} trabajados<br>✅ ${fmtTurnos(nCump)} · ⚠️ ${fmtTurnos(nParc)} · ❌ ${fmtTurnos(nDesv)}${nNoPlan ? ` · ➕ ${nNoPlan} sin plan` : ''}</div>${htmlInfluencia(perdCom, perdProd, nEval)}</div>`;
                 h += `<div class="kpi-card" style="${pctTn === null ? '' : `--kc:${colorPct(pctTn)}`}"><div class="kpi-label">🎯 Tn real vs ${fuenteActual() === 'obj' ? 'objetivo' : 'plan'}</div><div class="kpi-value">${pctTn === null ? '–' : pctTn + '%'}</div><div class="kpi-sub">${fmtTn0(res.realTotal)} de ${fmtTn0(res.planComp)} Tn a la fecha</div></div>`;
                 h += `<div class="kpi-card" style="${pctPr === null ? '' : `--kc:${colorPct(pctPr)}`}"><div class="kpi-label">🔬 Cumplimiento de pruebas</div><div class="kpi-value">${pctPr === null ? '–' : pctPr + '%'}</div><div class="kpi-sub">${pruebasHechas} de ${pruebasEval} evaluadas · ${pruebasMes} plan. · ±${TOLERANCIA_PRUEBA_DIAS} días</div></div>`;
                 h += htmlDisponibilidad(daysInMonth, year, month, colorPct);
@@ -4074,7 +4414,7 @@
                     ${graficoHtml}
                 </div>
                 <div class="an-card">
-                    <div class="an-head"><h3>Por tipo de ladrillo</h3><div class="an-nota">real a la fecha / ${fuenteActual() === 'obj' ? 'objetivo' : 'plan'} del mes · % vs ${fuenteActual() === 'obj' ? 'objetivo' : 'plan'} a la fecha <i class="nota-marca"></i></div></div>
+                    <div class="an-head"><h3>Cumplimiento de producción</h3><div class="an-nota">real a la fecha / ${fuenteActual() === 'obj' ? 'objetivo' : 'plan'} del mes · % vs ${fuenteActual() === 'obj' ? 'objetivo' : 'plan'} a la fecha <i class="nota-marca"></i></div></div>
                     <div class="at-lista">${tipos || '<p class="an-vacio">Sin datos.</p>'}</div>
                 </div>`;
         }
@@ -4190,30 +4530,59 @@
             const j = turno ? (moldesExt.justTurno.get(ja.kClic) || {}) : (ja.ep.just || {});
             llenarMotivos(j);
             document.getElementById('jfDetalle').value = j.detalle || '';
-            document.getElementById('jfTitulo').textContent = turno ? '📝 Justificar un turno del desvío' : '📝 Justificar bloque de desvío';
+            document.getElementById('jfTitulo').textContent = turno ? '📝 Justificar turnos del desvío' : '📝 Justificar bloque de desvío';
+            renderTurnosJust();
         }
 
         function abrirJustificacion(k, soloTurno) {
             if (modo !== 'produccion') return;
             const ep = buscarDesvio(k);
             if (!ep) return;
-            justifActual = { tipo: 'Bloque', ep, fecha: ep.just ? ep.just.fecha : ep.fecha, turno: ep.just ? ep.just.turno : ep.turno, k: ep.kJust, kClic: k };
+            justifActual = { tipo: 'Bloque', ep, fecha: ep.just ? ep.just.fecha : ep.fecha, turno: ep.just ? ep.just.turno : ep.turno, k: ep.kJust, kClic: k, sel: new Set([k]) };
             const propia = moldesExt.justTurno.get(k);
             const multi = ep.turnos > 1;
             document.getElementById('jfAlcanceWrap').hidden = !multi;
-            document.getElementById('jfAlcanceBloque').textContent = multi ? `${ep.turnos} turnos${ep.just ? ' · ' + ep.just.motivo : ' · sin justificar'}` : '';
-            document.getElementById('jfAlcanceTurno').textContent = multi ? `${fechaCorta(k.slice(0, 10))} ${k.slice(-2)}${propia ? ' · ' + propia.motivo : ' · reemplaza al bloque'}` : '';
+            document.getElementById('jfAlcanceBloque').textContent = multi ? `${ep.turnos} turnos con desvío${ep.just ? ' · ' + ep.just.motivo : ' · sin justificar'}` : '';
             document.querySelectorAll('input[name="jfAlcance"]').forEach(r => { r.checked = r.value === ((soloTurno || (propia && !ep.just)) && multi ? 'Turno' : 'Bloque'); r.onchange = cambiarAlcance; });
             const porTurno = multi && elegirAlcance() === 'Turno';
             const j = (porTurno ? propia : ep.just) || {};
-            document.getElementById('jfTitulo').textContent = porTurno ? '📝 Justificar un turno del desvío' : '📝 Justificar bloque de desvío';
-            document.getElementById('jfResumen').innerHTML = `<b>${fechaCorta(ep.fecha)} ${ep.turno}${ep.turnos > 1 ? ` → ${fechaCorta(ep.hasta.fecha)} ${ep.hasta.turno}` : ''}</b> · ${ep.turnos} turno${ep.turnos > 1 ? 's' : ''}<br><span>Plan:</span> ${escAttr(ep.plan)}<br><span>Real:</span> ${escAttr(ep.real)}`;
+            document.getElementById('jfTitulo').textContent = porTurno ? '📝 Justificar turnos del desvío' : '📝 Justificar bloque de desvío';
+            const rbTxt = textoBloqueReal(ep);
+            document.getElementById('jfResumen').innerHTML = `${rbTxt ? `<span>Bloque real:</span> <b>${escAttr(rbTxt)}</b><br>` : ''}<span>Desvíos:</span> <b>${fechaCorta(ep.fecha)} ${ep.turno}${ep.turnos > 1 ? ` → ${fechaCorta(ep.hasta.fecha)} ${ep.hasta.turno}` : ''}</b> · ${ep.turnos} turno${ep.turnos > 1 ? 's' : ''}<br><span>Plan:</span> ${escAttr(ep.plan)}<br><span>Real:</span> ${escAttr(ep.real)}`;
+            renderTurnosJust();
             const sel = llenarMotivos(j);
             document.getElementById('jfMotivoWrap').hidden = false;
             document.getElementById('jfDetalleLbl').textContent = 'Explicación';
             document.getElementById('jfDetalle').placeholder = '¿Qué pasó y por qué no se cumplió lo planificado?';
             prepararFormJust(j.detalle, j.autor);
             setTimeout(() => sel.focus(), 60);
+        }
+
+        function renderTurnosJust() {
+            const ja = justifActual;
+            const cont = document.getElementById('jfTurnos');
+            if (!ja || ja.tipo !== 'Bloque' || ja.ep.turnos < 2) { cont.hidden = true; return; }
+            const porTurno = elegirAlcance() === 'Turno';
+            cont.hidden = !porTurno;
+            document.getElementById('jfAlcanceTurno').textContent = porTurno ? `${ja.sel.size} elegido${ja.sel.size === 1 ? '' : 's'} · reemplazan al bloque` : 'uno o varios';
+            if (!porTurno) return;
+            cont.innerHTML = ja.ep.keys.map(x => {
+                const pj = moldesExt.justTurno.get(x);
+                const ev = evaluarProduccion(x.slice(0, 10), x.slice(-2));
+                return `<button type="button" class="jf-tchip${ja.sel.has(x) ? ' on' : ''}${pj ? ' con' : ''} jt-${ev.status}" onclick="toggleTurnoJust('${x}')" title="${escAttr(`${ev.msg || ev.status}${pj ? '\n📝 ' + pj.motivo : ''}`)}"><b>${fechaCorta(x.slice(0, 10))} ${x.slice(-2)}</b>${pj ? `<small>${escAttr(pj.motivo)}</small>` : ''}</button>`;
+            }).join('') + `<div class="jf-tacc"><button type="button" onclick="selTurnosJust('todos')">Todos</button><button type="button" onclick="selTurnosJust('pend')">Sin justificar</button><button type="button" onclick="selTurnosJust('ninguno')">Ninguno</button></div>`;
+        }
+        function toggleTurnoJust(k) {
+            const ja = justifActual;
+            if (!ja) return;
+            if (ja.sel.has(k)) ja.sel.delete(k); else ja.sel.add(k);
+            renderTurnosJust();
+        }
+        function selTurnosJust(q) {
+            const ja = justifActual;
+            if (!ja) return;
+            ja.sel = new Set(q === 'todos' ? ja.ep.keys : q === 'pend' ? ja.ep.keys.filter(x => !moldesExt.justTurno.has(x)) : []);
+            renderTurnosJust();
         }
 
         function abrirComentario(k) {
@@ -4240,7 +4609,10 @@
             document.getElementById('justifModal').classList.add('open');
         }
 
-        function cerrarJustificacion() { document.getElementById('justifModal').classList.remove('open'); justifActual = null; }
+        function cerrarJustificacion(guardado) {
+            document.getElementById('justifModal').classList.remove('open'); justifActual = null;
+            if (!guardado && recorrido) terminarRecorrido(false);
+        }
 
         async function guardarJustificacion() {
             const ja = justifActual;
@@ -4256,8 +4628,26 @@
             if (esBloque && !sector) { msg.textContent = 'Elegí el sector responsable.'; msg.className = 'jf-msg err'; return; }
             if (esBloque && !motivo) { msg.textContent = 'Elegí un motivo.'; msg.className = 'jf-msg err'; return; }
             const btn = document.getElementById('jfGuardar');
+            if (porTurno && ja.sel && ja.sel.size !== 1) {
+                const lista = ja.ep.keys.filter(x => ja.sel.has(x));
+                if (!lista.length) { msg.textContent = 'Elegí al menos un turno.'; msg.className = 'jf-msg err'; return; }
+                btn.disabled = true;
+                try {
+                    for (let i = 0; i < lista.length; i++) {
+                        const x = lista[i];
+                        msg.textContent = `Guardando ${i + 1} de ${lista.length}…`; msg.className = 'jf-msg';
+                        const fe = x.slice(0, 10), tu = x.slice(-2);
+                        const pl = seqTexto(getProdSeq(planData[x])), re = seqTexto(getProdSeq(realData[x]));
+                        await postEditor({ accion: 'justificacion', tipo: 'Turno', fecha: fe, turno: tu, planificado: pl, real: re, motivo, sector, detalle, autor, turnos: '1' });
+                        moldesExt.justTurno.set(x, { fecha: fe, turno: tu, planificado: pl, real: re, motivo, sector, detalle, autor, tipo: 'Turno', marca: new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) });
+                    }
+                    msg.textContent = `✅ ${lista.length} turnos justificados`; msg.className = 'jf-msg ok';
+                    setTimeout(() => { cerrarJustificacion(true); renderGantt(); if (document.getElementById('ganttModal').style.display === 'flex') abrirGantt(ganttFecha); continuarRecorrido(); }, 500);
+                } catch (err) { msg.textContent = '❌ ' + err.message; msg.className = 'jf-msg err'; btn.disabled = false; renderGantt(); }
+                return;
+            }
             btn.disabled = true; msg.textContent = 'Guardando…'; msg.className = 'jf-msg';
-            const kT = ja.kClic || ja.k;
+            const kT = porTurno && ja.sel && ja.sel.size === 1 ? [...ja.sel][0] : (ja.kClic || ja.k);
             const fecha = porTurno ? kT.slice(0, 10) : ja.fecha, turno = porTurno ? kT.slice(-2) : ja.turno;
             const plan = esBloque && !porTurno ? ja.ep.plan : seqTexto(getProdSeq(planData[porTurno ? kT : ja.k]));
             const real = esBloque && !porTurno ? ja.ep.real : seqTexto(getProdSeq(realData[porTurno ? kT : ja.k]));
@@ -4269,7 +4659,7 @@
                 else if (esBloque) moldesExt.justif.set(ja.k, reg);
                 else if (detalle) moldesExt.coment.set(ja.k, reg); else moldesExt.coment.delete(ja.k);
                 msg.textContent = esBloque ? (porTurno ? '✅ Justificación del turno guardada' : '✅ Justificación guardada') : '✅ Comentario guardado'; msg.className = 'jf-msg ok';
-                setTimeout(() => { cerrarJustificacion(); renderGantt(); if (document.getElementById('ganttModal').style.display === 'flex') abrirGantt(ganttFecha); }, 500);
+                setTimeout(() => { cerrarJustificacion(true); renderGantt(); if (document.getElementById('ganttModal').style.display === 'flex') abrirGantt(ganttFecha); if (esBloque) continuarRecorrido(); }, 500);
             } catch (err) {
                 msg.textContent = '❌ ' + err.message; msg.className = 'jf-msg err';
                 btn.disabled = false;
@@ -4495,7 +4885,7 @@
             L.push('· Fila "Tn real": toneladas del Informe de Producción del día, coloreadas según el objetivo de Dirección.');
 
             titulo('2. Indicadores principales');
-            L.push(`Cumplimiento de producción ........ ${nEval ? Math.round(sumScore / nEval * 100) + '%' : '–'}`);
+            L.push(`Cumplimiento de planificación ..... ${nEval ? Math.round(sumScore / nEval * 100) + '%' : '–'}`);
             L.push(`   ${fmtTurnos(nCump)} turnos cumplidos · ${fmtTurnos(nParc)} parciales · ${fmtTurnos(nDesv)} con desvío · ${fmtTurnos(nEval)} turnos evaluados (los turnos cortos cuentan según sus horas planificadas)${nNoPlan ? ` · ${nNoPlan} con producción sin plan` : ''}.`);
             L.push('   Qué mide: si en cada turno cerrado se produjo el TIPO de ladrillo planificado.');
             L.push('   Cálculo: promedio del puntaje de cada turno cerrado = tipos planificados que se produjeron / (tipos planificados + tipos no planificados).');
@@ -4534,7 +4924,7 @@
             }
             L.push('En el gráfico: línea continua = real acumulado; línea punteada = objetivo de Dirección acumulado; línea violeta de puntos = objetivo original (si hubo modificaciones).');
 
-            titulo('4. Por tipo de ladrillo');
+            titulo('4. Cumplimiento de producción (por tipo de ladrillo)');
             L.push(`${pad('Tipo', 10)}${padI('Real Tn', 11)}${padI('Obj. a la fecha', 17)}${padI('% a la fecha', 14)}${padI('Obj. del mes', 14)}${padI('Avance mes', 12)}`);
             L.push(linea('-', 78));
             res.tipos.filter(t => t.plan > 0 || t.real > 0).sort((a, b) => b.plan - a.plan).forEach(t => {
@@ -5019,6 +5409,493 @@
             const b = baseTipo(nombre), p = promedioTipo(nombre);
             if (!b || !p || !b.kgPallet) return null;
             return p.tn * 1000 / b.kgPallet;
+        }
+
+        let borr = null, bpHist = [], bpDrag = null, bpSelId = null, borrPreview = false, bpOcupado = false;
+        const BP_U = 6;
+        function bpClave() { return 'borrador_' + mesClave(); }
+        function bpNDias() { return new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate(); }
+        function bpUTot() { return bpNDias() * BP_U; }
+        function bpDs(d) { return formatYYYYMMDD(new Date(currentDate.getFullYear(), currentDate.getMonth(), d + 1)); }
+        function bpTurnoU(u) { const d = Math.floor(u / BP_U); return { d, ds: bpDs(d), t: TURNOS[Math.floor((u % BP_U) / 2)], h: u % 2 }; }
+        function bpKeyU(u) { const x = bpTurnoU(u); return key(x.ds, x.t); }
+        function bpLibre() {
+            const U = bpUTot();
+            for (let u = 0; u < U; u += 2) { const x = bpTurnoU(u); if (estadoTurno(x.ds, x.t) === 'futuro') return u; }
+            return U;
+        }
+        function bpCargar() {
+            let b = null;
+            try { b = JSON.parse(localStorage.getItem(bpClave()) || 'null'); } catch (e) { }
+            borr = b && Array.isArray(b.bloques) && Array.isArray(b.bandeja) ? b : { mes: mesClave(), bloques: [], bandeja: [], sig: 1 };
+            borr.mes = mesClave();
+            bpHist = [];
+        }
+        function bpGuardar() { try { localStorage.setItem(bpClave(), JSON.stringify(borr)); } catch (e) { } }
+        function bpSnap() { bpHist.push(JSON.stringify(borr)); if (bpHist.length > 40) bpHist.shift(); }
+        function bpDeshacer() { if (!bpHist.length) return; borr = JSON.parse(bpHist.pop()); bpGuardar(); bpRender(); }
+        function bpProd(molde) { const r = resolverMolde(molde); const mc = r.molde || molde; return { moldeCompleto: mc, variante: r.variante || '', baseName: getBaseName(mc), number: getMoldNumber(mc), tarea: 'Producción', horas: HORAS_TURNO }; }
+        function bpTn(b) { const p = promedioProducto(bpProd(b.molde)); return p ? p.tn * b.len / 2 : null; }
+        function bpLen(len) { const t = len / 2; return `${fmtDias(t)} turno${t === 1 ? '' : 's'}${len >= BP_U ? ` · ${fmtDias(Math.round(len / BP_U * 10) / 10)} d` : ''}`; }
+        function bpBuscar(id) { return borr.bloques.find(b => b.id === id) || borr.bandeja.find(b => b.id === id) || null; }
+        function bpBase() { return planUltimo || planData; }
+        function bpOcupBase(k) {
+            const v = ventanasProd(bpBase()[k]);
+            return [v.some(w => w.ini < 4 - 0.01 && w.ini + w.dur > 0.01), v.some(w => w.ini + w.dur > 4 + 0.01)];
+        }
+        function bpEstadoMolde(m) { const e = estadoMolde(m); return e ? e.nivel : ''; }
+        function bpIco(n) { return n === 'ok' ? '🟢' : n === 'amber' ? '🟠' : n === 'red' ? '🔴' : '⚪'; }
+
+        function abrirBorrador() {
+            if (modo !== 'produccion') return;
+            if (!borr || borr.mes !== mesClave()) bpCargar();
+            borrPreview = false;
+            const mes = currentDate.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+            document.getElementById('bpMes').textContent = mes.charAt(0).toUpperCase() + mes.slice(1);
+            bpLlenarTipos();
+            bpSelId = null;
+            bpCerrarConf();
+            document.getElementById('bpMsg').textContent = '';
+            document.getElementById('borrModal').classList.add('open');
+            bpRender();
+            renderGantt();
+        }
+        function cerrarBorrador() { document.getElementById('borrModal').classList.remove('open'); bpCancelarDrag(); }
+
+        function bpLlenarTipos() {
+            const sel = document.getElementById('bpTipo');
+            const prev = sel.value;
+            const tipos = new Map();
+            catalogoMoldes().forEach(m => { const tp = tipoProducto(bpProd(m)); if (!tipos.has(tp)) tipos.set(tp, []); tipos.get(tp).push(m); });
+            bpLlenarTipos.mapa = tipos;
+            const orden = [...tipos.keys()].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+            sel.innerHTML = orden.map(t => `<option${t === prev ? ' selected' : ''}>${escAttr(t)}</option>`).join('');
+            bpLlenarMoldes();
+        }
+        function bpLlenarMoldes() {
+            const tp = document.getElementById('bpTipo').value;
+            const lista = (bpLlenarTipos.mapa && bpLlenarTipos.mapa.get(tp)) || [];
+            const sel = document.getElementById('bpMolde');
+            const rank = { ok: 0, amber: 1, '': 2, red: 3 };
+            sel.innerHTML = lista.slice().sort((a, b) => rank[bpEstadoMolde(a)] - rank[bpEstadoMolde(b)] || a.localeCompare(b, 'es', { numeric: true })).map(m => { const n = bpEstadoMolde(m); const e = estadoMolde(m); return `<option value="${escAttr(m)}">${bpIco(n)} ${escAttr(m)}${e ? ' · ' + escAttr(e.texto) : ''}</option>`; }).join('');
+            bpResumenNuevo();
+        }
+        function bpLenNuevo() {
+            const d = Math.max(0, Math.min(31, parseInt(document.getElementById('bpDias').value) || 0));
+            const t = Math.max(0, Math.min(2, parseInt(document.getElementById('bpTurnos').value) || 0));
+            return (d * 3 + t) * 2 + (document.getElementById('bpMedio').checked ? 1 : 0);
+        }
+        function bpResumenNuevo() {
+            const len = bpLenNuevo(), m = document.getElementById('bpMolde').value;
+            const el = document.getElementById('bpNuevoRes');
+            if (!m || !len) { el.innerHTML = '<span class="bp-err">Elegí un molde y una duración mayor a cero.</span>'; return; }
+            const tn = bpTn({ molde: m, len });
+            const c = getBrickColor(getBaseName(m), getMoldNumber(m));
+            el.innerHTML = `<i style="background:${c}"></i><b>${bpLen(len)}</b>${tn ? ` · ≈ ${fmtTn0(tn)} Tn` : ''}`;
+        }
+        function bpCrear() {
+            const len = bpLenNuevo(), molde = document.getElementById('bpMolde').value;
+            if (!molde || !len) { bpResumenNuevo(); return; }
+            bpSnap();
+            const b = { id: 'b' + (borr.sig++), molde, len };
+            borr.bandeja.push(b);
+            bpSelId = b.id;
+            bpGuardar(); bpRender();
+        }
+
+        function bpColocar(id, u, silencio) {
+            const b = bpBuscar(id);
+            if (!b) return false;
+            const antes = JSON.stringify(borr);
+            borr.bloques = borr.bloques.filter(x => x.id !== id);
+            borr.bandeja = borr.bandeja.filter(x => x.id !== id);
+            const U = bpUTot(), libre = bpLibre();
+            const otros = borr.bloques.slice().sort((a, c) => a.ini - c.ini);
+            let ini = Math.max(u, libre);
+            const dentro = otros.find(o => ini > o.ini && ini < o.ini + o.len);
+            if (dentro) ini = ini - dentro.ini < dentro.len / 2 ? dentro.ini : dentro.ini + dentro.len;
+            if (ini % 2 === 1 && !otros.some(o => o.ini < ini && o.ini + o.len >= ini)) ini = ini - 1 >= libre ? ini - 1 : ini + 1;
+            b.ini = ini;
+            let cursor = ini + b.len;
+            otros.filter(o => o.ini + o.len > ini).forEach(o => { if (o.ini < cursor) o.ini = cursor; cursor = Math.max(cursor, o.ini + o.len); });
+            if (ini + b.len > U) { borr = JSON.parse(antes); if (!silencio) toast(`No entra en el mes: desde ese turno quedan ${fmtDias(Math.max(0, U - ini) / 2)} turnos`, 'warn'); return false; }
+            borr.bloques = otros.concat([b]).sort((a, c) => a.ini - c.ini);
+            const fuera = borr.bloques.filter(o => o.ini + o.len > U);
+            if (fuera.length) {
+                borr.bloques = borr.bloques.filter(o => o.ini + o.len <= U);
+                fuera.forEach(o => { delete o.ini; borr.bandeja.push(o); });
+                if (!silencio) toast(`${fuera.length} bloque${fuera.length > 1 ? 's' : ''} no entra${fuera.length > 1 ? 'n' : ''} en el mes y volvi${fuera.length > 1 ? 'eron' : 'ó'} a la bandeja`, 'warn');
+            }
+            return true;
+        }
+        function bpABandeja(id) {
+            const b = borr.bloques.find(x => x.id === id);
+            if (!b) return;
+            bpSnap();
+            borr.bloques = borr.bloques.filter(x => x.id !== id);
+            delete b.ini;
+            borr.bandeja.push(b);
+            bpGuardar(); bpRender();
+        }
+        function bpEliminar(id) {
+            bpSnap();
+            borr.bloques = borr.bloques.filter(x => x.id !== id);
+            borr.bandeja = borr.bandeja.filter(x => x.id !== id);
+            if (bpSelId === id) bpSelId = null;
+            bpGuardar(); bpRender();
+        }
+        function bpCambiarLen(id, d) {
+            const b = bpBuscar(id);
+            if (!b) return;
+            const nuevo = Math.max(1, b.len + d);
+            if (nuevo === b.len) return;
+            bpSnap();
+            if (typeof b.ini !== 'number') { b.len = nuevo; bpGuardar(); bpRender(); return; }
+            const antes = JSON.stringify(borr);
+            b.len = nuevo;
+            if (!bpColocar(id, b.ini, true)) { borr = JSON.parse(antes); bpHist.pop(); toast('No entra en el mes con esa duración', 'warn'); }
+            bpGuardar(); bpRender();
+        }
+        function bpCambiarMolde(id, molde) {
+            const b = bpBuscar(id);
+            if (!b || !molde) return;
+            bpSnap();
+            b.molde = molde;
+            bpGuardar(); bpRender();
+        }
+        function bpPegar(id) {
+            const b = borr.bloques.find(x => x.id === id);
+            if (!b) return;
+            const prev = borr.bloques.filter(o => o.id !== id && o.ini + o.len <= b.ini).sort((a, c) => (c.ini + c.len) - (a.ini + a.len))[0];
+            const destino = Math.max(prev ? prev.ini + prev.len : 0, bpLibre());
+            if (destino === b.ini) return;
+            bpSnap();
+            bpColocar(id, destino);
+            bpGuardar(); bpRender();
+        }
+        function bpAutoColocar() {
+            if (!borr.bandeja.length) { toast('La bandeja está vacía', 'warn'); return; }
+            bpSnap();
+            let n = 0;
+            for (const b of borr.bandeja.slice()) {
+                const fin = borr.bloques.reduce((a, o) => Math.max(a, o.ini + o.len), 0);
+                if (!bpColocar(b.id, Math.max(fin, bpLibre()), true)) break;
+                n++;
+            }
+            const resto = borr.bandeja.length;
+            bpGuardar(); bpRender();
+            toast(resto ? `Se colocaron ${n} bloques · ${resto} no entra${resto > 1 ? 'n' : ''} en el mes` : `✅ ${n} bloque${n > 1 ? 's' : ''} colocado${n > 1 ? 's' : ''} en orden`, resto ? 'warn' : 'ok');
+        }
+        function bpCompactar() {
+            if (!borr.bloques.length) return;
+            bpSnap();
+            let c = Math.max(bpLibre(), Math.min(...borr.bloques.map(b => b.ini)));
+            borr.bloques.sort((a, b) => a.ini - b.ini).forEach(b => { if (c % 2 === 1 && b.ini !== c) c++; b.ini = c; c += b.len; });
+            bpGuardar(); bpRender();
+        }
+        function bpVaciar() {
+            if (!borr.bloques.length && !borr.bandeja.length) return;
+            bpSnap();
+            borr.bloques = []; borr.bandeja = []; bpSelId = null;
+            bpGuardar(); bpRender();
+            toast('Borrador vacío · ↶ Deshacer para recuperarlo', 'warn');
+        }
+        function bpRender() {
+            if (!borr) return;
+            const U = bpUTot(), nd = bpNDias(), libre = bpLibre();
+            const verPlan = document.getElementById('bpVerPlan').checked;
+            const porU = new Array(U).fill(null);
+            borr.bloques.forEach(b => { for (let u = b.ini; u < b.ini + b.len && u < U; u++) porU[u] = b; });
+            const hoy = hoyStr();
+            let h = '<table class="bp-grid"><thead><tr><th></th>';
+            for (let d = 0; d < nd; d++) {
+                const dt = new Date(currentDate.getFullYear(), currentDate.getMonth(), d + 1);
+                h += `<th class="${dt.getDay() === 0 ? 'dom' : ''}${bpDs(d) === hoy ? ' hoy' : ''}"><small>${dt.toLocaleDateString('es-AR', { weekday: 'short' }).replace('.', '').slice(0, 2)}</small>${d + 1}</th>`;
+            }
+            h += '</tr></thead><tbody>';
+            TURNOS.forEach((t, ti) => {
+                h += `<tr><th class="bp-t">${t}<small>${horaTxt(TURNO_HORARIO[t].ini)}</small></th>`;
+                for (let d = 0; d < nd; d++) {
+                    const k = key(bpDs(d), t);
+                    const ocB = bpOcupBase(k);
+                    const seqB = getProdSeq(bpBase()[k]);
+                    h += '<td>';
+                    for (let hh = 0; hh < 2; hh++) {
+                        const u = d * BP_U + ti * 2 + hh;
+                        const b = porU[u];
+                        const lock = u < libre;
+                        const cls = ['bp-h', hh ? 'h2' : 'h1'];
+                        let st = '', inner = '';
+                        if (lock) cls.push('lock');
+                        if (b) {
+                            const p = bpProd(b.molde), c = getBrickColor(p.baseName, p.number);
+                            cls.push('blk');
+                            if (u === b.ini) cls.push('ini');
+                            if (u === b.ini + b.len - 1) cls.push('fin');
+                            if (b.id === bpSelId) cls.push('sel');
+                            if (ocB[hh]) cls.push('choca');
+                            if (lock) cls.push('vencido');
+                            st = `background:${c};color:${pickTextColor(c)}`;
+                            if (u === b.ini) inner = `<span class="bp-lbl"><b>${escAttr(nombreProducto(p))}</b><small>${p.number}</small></span>`;
+                        } else if (ocB[hh] && verPlan) {
+                            const m = seqB[hh && seqB.length > 1 ? seqB.length - 1 : 0];
+                            cls.push('ghost');
+                            if (m) st = `--gc:${getBrickColor(m.baseName, m.number)}`;
+                        }
+                        h += `<div class="${cls.join(' ')}" data-u="${u}"${b ? ` data-b="${b.id}"` : ''}${st ? ` style="${st}"` : ''}>${inner}</div>`;
+                    }
+                    h += '</td>';
+                }
+                h += '</tr>';
+            });
+            h += '</tbody></table>';
+            document.getElementById('bpGridWrap').innerHTML = h;
+            document.getElementById('bpBandeja').innerHTML = borr.bandeja.length ? borr.bandeja.map(b => {
+                const p = bpProd(b.molde), c = getBrickColor(p.baseName, p.number), n = bpEstadoMolde(b.molde);
+                return `<div class="bp-chip${b.id === bpSelId ? ' sel' : ''}" data-tb="${b.id}" style="--c:${c}"><i></i><img src="${getImageSrc(p.baseName)}" alt="" onerror="this.style.display='none'"><span><b>${escAttr(b.molde)}</b><small>${bpIco(n)} ${bpLen(b.len)}</small></span><button onclick="event.stopPropagation(); bpEliminar('${b.id}')" title="Eliminar" aria-label="Eliminar">✕</button></div>`;
+            }).join('') : '<p class="bp-vacio">Creá bloques arriba y arrastralos al calendario.</p>';
+            document.getElementById('bpDeshacer').disabled = !bpHist.length;
+            bpRenderSel();
+            bpRenderResumen();
+        }
+
+        function bpRenderSel() {
+            const sec = document.getElementById('bpSelSec');
+            const b = bpSelId ? bpBuscar(bpSelId) : null;
+            sec.hidden = !b;
+            if (!b) return;
+            const colocado = typeof b.ini === 'number';
+            const tp = tipoProducto(bpProd(b.molde));
+            const opciones = ((bpLlenarTipos.mapa && bpLlenarTipos.mapa.get(tp)) || [b.molde]).map(m => `<option value="${escAttr(m)}"${m === b.molde ? ' selected' : ''}>${bpIco(bpEstadoMolde(m))} ${escAttr(m)}</option>`).join('');
+            let rango = 'En la bandeja';
+            if (colocado) {
+                const a = bpTurnoU(b.ini), z = bpTurnoU(b.ini + b.len - 1);
+                rango = `${fechaCorta(a.ds)} ${a.t}${a.h ? ' (2ª mitad)' : ''} → ${fechaCorta(z.ds)} ${z.t}${z.h ? '' : ' (1ª mitad)'}`;
+            }
+            const tn = bpTn(b);
+            document.getElementById('bpSel').innerHTML = `<div class="bp-sel-rango">${rango}${tn ? ` · ≈ ${fmtTn0(tn)} Tn` : ''}</div>
+                <label>Molde<select onchange="bpCambiarMolde('${b.id}', this.value)">${opciones}</select></label>
+                <div class="bp-sel-len"><span>Duración <b>${bpLen(b.len)}</b></span><div><button onclick="bpCambiarLen('${b.id}', -6)" title="−1 día">−d</button><button onclick="bpCambiarLen('${b.id}', -2)" title="−1 turno">−t</button><button onclick="bpCambiarLen('${b.id}', -1)" title="−½ turno">−½</button><button onclick="bpCambiarLen('${b.id}', 1)" title="+½ turno">+½</button><button onclick="bpCambiarLen('${b.id}', 2)" title="+1 turno">+t</button><button onclick="bpCambiarLen('${b.id}', 6)" title="+1 día">+d</button></div></div>
+                <div class="bp-sel-acc">${colocado ? `<button onclick="bpPegar('${b.id}')" title="Lo pega al final del bloque anterior">⇤ Pegar al anterior</button><button onclick="bpABandeja('${b.id}')">↩ A la bandeja</button>` : `<button onclick="bpSnap(); bpColocar('${b.id}', Math.max(bpLibre(), borr.bloques.reduce((a, o) => Math.max(a, o.ini + o.len), 0))); bpGuardar(); bpRender()">⤵ Colocar al final</button>`}<button class="peligro" onclick="bpEliminar('${b.id}')">🗑 Eliminar</button></div>`;
+        }
+
+        function bpAnalisis() {
+            const U = bpUTot(), libre = bpLibre(), base = bpBase();
+            const tipos = new Map();
+            let choques = new Set(), vencidos = 0, cambios = 0, huecos = 0, ocup = 0;
+            const ord = borr.bloques.slice().sort((a, b) => a.ini - b.ini);
+            const molVistos = new Map();
+            ord.forEach((b, i) => {
+                const p = bpProd(b.molde), tp = tipoProducto(p);
+                const o = tipos.get(tp) || { turnos: 0, tn: 0, c: getBrickColor(p.baseName, p.number) };
+                o.turnos += b.len / 2; o.tn += bpTn(b) || 0; tipos.set(tp, o);
+                if (b.ini < libre) vencidos++;
+                for (let u = b.ini; u < b.ini + b.len; u++) { const oc = bpOcupBase(bpKeyU(u)); if (oc[u % 2]) choques.add(bpKeyU(u)); }
+                if (i > 0 && ord[i - 1].molde !== b.molde) cambios++;
+                if (i > 0 && b.ini > ord[i - 1].ini + ord[i - 1].len) huecos += (b.ini - ord[i - 1].ini - ord[i - 1].len) / 2;
+                ocup += b.len;
+                molVistos.set(b.molde, bpEstadoMolde(b.molde));
+            });
+            let libresSinPlan = 0;
+            const porU = new Array(U).fill(false);
+            ord.forEach(b => { for (let u = b.ini; u < b.ini + b.len && u < U; u++) porU[u] = true; });
+            for (let u = libre; u < U; u++) { if (!porU[u] && !bpOcupBase(bpKeyU(u))[u % 2]) libresSinPlan++; }
+            const malos = [...molVistos.entries()].filter(([, n]) => n === 'red').map(([m]) => m);
+            const calib = [...molVistos.entries()].filter(([, n]) => n === 'amber').map(([m]) => m);
+            const fin = mesFinalizado(bpDs(0));
+            return { tipos, choques: choques.size, vencidos, cambios, huecos, ocup, libresSinPlan: libresSinPlan / 2, malos, calib, fin };
+        }
+
+        function bpRenderResumen() {
+            const a = bpAnalisis();
+            let h = '';
+            if (!borr.bloques.length) h = '<p class="bp-vacio">Todavía no hay bloques en el calendario.</p>';
+            else {
+                h += `<div class="bp-res-tot"><b>${fmtDias(a.ocup / 2)}</b> turnos · <b>${borr.bloques.length}</b> bloques · <b>${a.cambios}</b> cambio${a.cambios === 1 ? '' : 's'} de molde</div>`;
+                h += [...a.tipos.entries()].sort((x, y) => y[1].turnos - x[1].turnos).map(([tp, o]) => `<div class="bp-res-fila"><i style="background:${o.c}"></i><span>${escAttr(tp)}</span><b>${fmtDias(o.turnos)} t</b><small>${o.tn ? '≈ ' + fmtTn0(o.tn) + ' Tn' : ''}</small></div>`).join('');
+            }
+            const av = [];
+            if (a.fin) av.push(['err', 'La planificación del mes está finalizada: los cambios se cargan con ✏️ Modificar plan.']);
+            if (a.vencidos) av.push(['err', `${a.vencidos} bloque${a.vencidos > 1 ? 's' : ''} en turnos que ya pasaron o están en curso.`]);
+            if (a.choques) av.push(['err', `${a.choques} turno${a.choques > 1 ? 's' : ''} se superpone${a.choques > 1 ? 'n' : ''} con el plan vigente (borde rojo).`]);
+            if (a.malos.length) av.push(['warn', `Moldes no operativos: ${a.malos.join(', ')}`]);
+            if (a.calib.length) av.push(['warn', `Moldes en calibración: ${a.calib.join(', ')}`]);
+            if (a.huecos) av.push(['info', `${fmtDias(a.huecos)} turnos sin producción entre bloques.`]);
+            if (borr.bloques.length && a.libresSinPlan) av.push(['info', `${fmtDias(a.libresSinPlan)} turnos futuros del mes quedan sin planificar.`]);
+            if (borr.bandeja.length) av.push(['info', `${borr.bandeja.length} bloque${borr.bandeja.length > 1 ? 's' : ''} en la bandeja (no se cargan).`]);
+            h += av.map(([c, t]) => `<div class="bp-av ${c}">${escAttr(t)}</div>`).join('');
+            document.getElementById('bpResumen').innerHTML = h;
+        }
+
+        function bpPuntoU(x, y) {
+            const el = document.elementFromPoint(x, y);
+            const hEl = el && el.closest('.bp-h');
+            if (hEl) return { u: parseInt(hEl.dataset.u), el: hEl };
+            if (el && el.closest('#bpBandeja')) return { bandeja: true };
+            return null;
+        }
+        function bpPointerDown(ev) {
+            if (ev.button !== undefined && ev.button !== 0) return;
+            const chip = ev.target.closest('.bp-chip');
+            const half = ev.target.closest('.bp-h.blk');
+            if (!chip && !half) return;
+            if (ev.target.closest('button')) return;
+            const id = chip ? chip.dataset.tb : half.dataset.b;
+            const b = bpBuscar(id);
+            if (!b) return;
+            const grab = half ? parseInt(half.dataset.u) - b.ini : 0;
+            bpDrag = { id, grab, x0: ev.clientX, y0: ev.clientY, activo: false, desdeBandeja: !!chip, pid: ev.pointerId };
+            ev.preventDefault();
+        }
+        function bpPointerMove(ev) {
+            if (!bpDrag) return;
+            const d = bpDrag;
+            if (!d.activo) {
+                if (Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) < 5) return;
+                d.activo = true;
+                const b = bpBuscar(d.id), p = bpProd(b.molde), c = getBrickColor(p.baseName, p.number);
+                const f = document.getElementById('bpFantasma');
+                f.innerHTML = `<b>${escAttr(b.molde)}</b><small>${bpLen(b.len)}</small>`;
+                f.style.setProperty('--c', c);
+                f.style.color = pickTextColor(c);
+                f.hidden = false;
+                document.body.classList.add('bp-arrastrando');
+            }
+            const f = document.getElementById('bpFantasma');
+            f.style.left = (ev.clientX + 14) + 'px'; f.style.top = (ev.clientY + 12) + 'px';
+            const pt = bpPuntoU(ev.clientX, ev.clientY);
+            document.querySelectorAll('.bp-h.drop, .bp-h.drop-mal').forEach(e => e.classList.remove('drop', 'drop-mal'));
+            document.getElementById('bpBandeja').classList.toggle('drop', !!(pt && pt.bandeja && !d.desdeBandeja));
+            d.destino = null;
+            if (pt && typeof pt.u === 'number') {
+                const b = bpBuscar(d.id);
+                const ini = Math.max(0, pt.u - d.grab);
+                const U = bpUTot(), libre = bpLibre();
+                const mal = ini < libre || ini + b.len > U;
+                for (let u = ini; u < Math.min(U, ini + b.len); u++) { const e = document.querySelector(`.bp-h[data-u="${u}"]`); if (e) e.classList.add(mal ? 'drop-mal' : 'drop'); }
+                d.destino = ini;
+            } else if (pt && pt.bandeja) d.destino = 'bandeja';
+            const wrap = document.getElementById('bpGridWrap');
+            const r = wrap.getBoundingClientRect();
+            if (ev.clientX > r.right - 40) wrap.scrollLeft += 14; else if (ev.clientX < r.left + 60) wrap.scrollLeft -= 14;
+        }
+        function bpPointerUp() {
+            if (!bpDrag) return;
+            const d = bpDrag;
+            bpCancelarDrag();
+            if (!d.activo) { bpSelId = d.id; bpRender(); return; }
+            if (d.destino === 'bandeja') { if (!d.desdeBandeja) bpABandeja(d.id); return; }
+            if (typeof d.destino !== 'number') return;
+            bpSnap();
+            if (!bpColocar(d.id, d.destino)) { bpHist.pop(); bpRender(); return; }
+            bpSelId = d.id;
+            bpGuardar(); bpRender();
+        }
+        function bpCancelarDrag() {
+            bpDrag = null;
+            const f = document.getElementById('bpFantasma');
+            if (f) f.hidden = true;
+            document.body.classList.remove('bp-arrastrando');
+            document.querySelectorAll('.bp-h.drop, .bp-h.drop-mal').forEach(e => e.classList.remove('drop', 'drop-mal'));
+            const bj = document.getElementById('bpBandeja');
+            if (bj) bj.classList.remove('drop');
+        }
+        document.addEventListener('pointerdown', ev => { if (ev.target.closest && ev.target.closest('#borrModal')) bpPointerDown(ev); });
+        document.addEventListener('pointermove', bpPointerMove);
+        document.addEventListener('pointerup', bpPointerUp);
+        document.addEventListener('pointercancel', bpCancelarDrag);
+        document.addEventListener('keydown', ev => {
+            if (!document.getElementById('borrModal').classList.contains('open')) return;
+            if (ev.key === 'Escape' && bpDrag) { bpCancelarDrag(); return; }
+            if ((ev.key === 'Delete' || ev.key === 'Backspace') && bpSelId && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { ev.preventDefault(); bpEliminar(bpSelId); }
+            if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { ev.preventDefault(); bpDeshacer(); }
+        });
+
+        function bpFilas() {
+            const filas = [];
+            const fila = (b, u0, u1, horas) => { const a = bpTurnoU(u0), z = bpTurnoU(u1); return { molde: b.molde, fi: a.ds, ti: a.t, ff: z.ds, tf: z.t, horas }; };
+            borr.bloques.slice().sort((a, b) => a.ini - b.ini).forEach(b => {
+                const e = b.ini + b.len;
+                let u = b.ini;
+                if (u % 2 === 1) { filas.push(fila(b, u, u, HORAS_TURNO / 2)); u++; }
+                const finFull = e % 2 === 1 ? e - 1 : e;
+                if (finFull > u) filas.push(fila(b, u, finFull - 1, HORAS_TURNO));
+                if (e % 2 === 1 && e - 1 >= u) filas.push(fila(b, e - 1, e - 1, HORAS_TURNO / 2));
+            });
+            return filas;
+        }
+        function bpDatosVista() {
+            const base = bpBase();
+            const fDma = ds => { const p = ds.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; };
+            const rows = bpFilas().map(f => ({ 'LADRILLO': f.molde, 'TAREA': 'Producción', 'FECHA INICIO': fDma(f.fi), 'TURNO INICIO': f.ti, 'FECHA FIN': fDma(f.ff), 'TURNO FIN': f.tf, 'HORAS TURNO': f.horas < HORAS_TURNO ? String(f.horas) : '' }));
+            const nuevo = processData(rows);
+            const out = Object.assign({}, base);
+            Object.keys(nuevo).forEach(k => { out[k] = (base[k] || []).filter(x => x.tarea !== 'Producción').concat(nuevo[k]); });
+            return out;
+        }
+        function bpVistaPrevia() {
+            if (!borr.bloques.length) { toast('Colocá al menos un bloque en el calendario', 'warn'); return; }
+            borrPreview = true;
+            cerrarBorrador();
+            if (currentView !== 'plan') setView('plan'); else renderGantt();
+            window.scrollTo({ top: document.getElementById('bpBanner').getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' });
+        }
+        function bpSalirVista() { borrPreview = false; renderGantt(); }
+        function bpBanner() {
+            const el = document.getElementById('bpBanner');
+            if (!el) return;
+            const on = borrPreview && currentView === 'plan' && borr && borr.mes === mesClave() && !printState;
+            el.hidden = !on;
+            if (!on) return;
+            const a = bpAnalisis();
+            el.innerHTML = `<div><b>👁 Vista previa del borrador</b><small>No está publicado · ${fmtDias(a.ocup / 2)} turnos en ${borr.bloques.length} bloques${a.choques ? ` · ⚠ ${a.choques} turnos se superponen con el plan vigente` : ''}</small></div><button onclick="abrirBorrador()">✏️ Seguir editando</button><button class="prim" onclick="abrirBorrador(); bpConfirmarGenerar()">✅ Generar planificación</button><button onclick="bpSalirVista()">✕ Salir</button>`;
+        }
+
+        function bpCerrarConf() { const c = document.getElementById('bpConf'); if (c) c.hidden = true; }
+        function bpConfirmarGenerar() {
+            if (bpOcupado) return;
+            const a = bpAnalisis();
+            const errores = [];
+            if (!borr.bloques.length) errores.push('No hay bloques en el calendario.');
+            if (a.fin) errores.push('La planificación del mes está finalizada: usá ✏️ Modificar plan.');
+            if (a.vencidos) errores.push(`${a.vencidos} bloque(s) en turnos que ya pasaron o están en curso: movelos o eliminalos.`);
+            if (a.choques) errores.push(`${a.choques} turno(s) se superponen con el plan vigente. Mové esos bloques a turnos libres; para cambiar lo ya planificado usá ✏️ Modificar plan.`);
+            const filas = bpFilas();
+            const c = document.getElementById('bpConf');
+            const tnTot = [...a.tipos.values()].reduce((s, o) => s + o.tn, 0);
+            const avisos = [];
+            if (a.malos.length) avisos.push(`Moldes no operativos: ${a.malos.join(', ')}`);
+            if (a.calib.length) avisos.push(`Moldes en calibración: ${a.calib.join(', ')}`);
+            if (borr.bandeja.length) avisos.push(`${borr.bandeja.length} bloque(s) de la bandeja no se cargan.`);
+            c.innerHTML = errores.length
+                ? `<h4>No se puede generar todavía</h4>${errores.map(e => `<div class="bp-av err">${escAttr(e)}</div>`).join('')}<div class="bp-conf-acc"><button onclick="bpCerrarConf()">Entendido</button></div>`
+                : `<h4>✅ Generar planificación de ${escAttr(document.getElementById('bpMes').textContent)}</h4><p>Se van a cargar <b>${filas.length}</b> registro${filas.length > 1 ? 's' : ''} de producción (${fmtDias(a.ocup / 2)} turnos${tnTot ? ` · ≈ ${fmtTn0(tnTot)} Tn` : ''}), igual que desde Planificar.</p>${avisos.map(e => `<div class="bp-av warn">${escAttr(e)}</div>`).join('')}<div class="bp-conf-lista">${filas.map(f => `<div><b>${escAttr(f.molde)}</b><span>${fechaCorta(f.fi)} ${f.ti} → ${fechaCorta(f.ff)} ${f.tf}${f.horas < HORAS_TURNO ? ` · ${f.horas} h/turno` : ''}</span></div>`).join('')}</div><div class="bp-conf-acc"><button onclick="bpCerrarConf()">Cancelar</button><button class="prim" id="bpGenBtn" onclick="bpGenerar()">Generar ${filas.length} registro${filas.length > 1 ? 's' : ''}</button></div><div class="jf-msg" id="bpGenMsg"></div>`;
+            c.hidden = false;
+        }
+        async function bpGenerar() {
+            if (bpOcupado) return;
+            const filas = bpFilas();
+            const btn = document.getElementById('bpGenBtn'), msg = document.getElementById('bpGenMsg');
+            bpOcupado = true; btn.disabled = true;
+            let ok = 0, dup = 0;
+            try {
+                for (let i = 0; i < filas.length; i++) {
+                    const f = filas[i];
+                    msg.textContent = `Cargando ${i + 1} de ${filas.length}: ${f.molde} ${fechaCorta(f.fi)} ${f.ti} → ${fechaCorta(f.ff)} ${f.tf}…`; msg.className = 'jf-msg';
+                    const r = await fetch(URL_SCRIPT, { method: 'POST', body: new URLSearchParams({ password: modoPwd, molde: f.molde, tarea: 'Producción', fechaInicio: f.fi, turnoInicio: f.ti, fechaFin: f.ff, turnoFin: f.tf, horas: String(f.horas) }) });
+                    const j = await r.json();
+                    if (j.result === 'duplicate') { dup++; continue; }
+                    if (j.result !== 'success') throw new Error(`${j.message || 'No se pudo cargar'} (registro ${i + 1}: ${f.molde} ${fechaCorta(f.fi)} ${f.ti})`);
+                    ok++;
+                }
+                try { localStorage.setItem('borrador_publicado_' + mesClave(), JSON.stringify(borr)); localStorage.removeItem(bpClave()); } catch (e) { }
+                msg.textContent = `✅ Planificación generada: ${ok} registro${ok === 1 ? '' : 's'}${dup ? ` (${dup} ya existían)` : ''}`; msg.className = 'jf-msg ok';
+                borr = null; borrPreview = false; bpHist = [];
+                setTimeout(() => { cerrarBorrador(); bpCerrarConf(); if (currentView !== 'plan') setView('plan'); loadData(true); toast('✅ Planificación generada desde el borrador', 'ok'); }, 900);
+            } catch (err) {
+                msg.textContent = `❌ ${err.message}. Se cargaron ${ok} de ${filas.length}; podés reintentar: los ya cargados no se duplican.`; msg.className = 'jf-msg err';
+                btn.disabled = false;
+            } finally { bpOcupado = false; }
         }
 
         function toast(texto, tipo) {
@@ -5771,7 +6648,7 @@
                 reaplicarPlan();
                 desviosMes = calcularDesvios(currentDate.getFullYear(), currentDate.getMonth());
                 msg.textContent = '✅ Justificación guardada'; msg.className = 'jf-msg ok';
-                setTimeout(() => { cerrarJustificacion(); renderGantt(); }, 500);
+                setTimeout(() => { cerrarJustificacion(true); renderGantt(); continuarRecorrido(); }, 500);
             } catch (err) { msg.textContent = '❌ ' + err.message; msg.className = 'jf-msg err'; btn.disabled = false; }
         }
 
