@@ -582,7 +582,7 @@
         .bp-dur { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .bp-dur .bp-medio { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 6px; color: var(--text-main); }
         .bp-medio input { accent-color: var(--accent); }
-        .bp-nuevo-res { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; min-height: 20px; }
+        .bp-nuevo-res { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 0.78rem; min-height: 20px; }
         .bp-nuevo-res i { width: 12px; height: 12px; border-radius: 3px; }
         .bp-err { color: #ff6961; font-size: 0.72rem; }
         .bp-bandeja { display: flex; flex-direction: column; gap: 6px; min-height: 48px; padding: 6px; border-radius: 10px; border: 1px dashed var(--border); transition: 0.15s; }
@@ -649,7 +649,7 @@
         .bp-ley .l-ghost { background: repeating-linear-gradient(135deg, rgba(224,123,76,0.6) 0 3px, rgba(224,123,76,0.2) 3px 6px); }
         .bp-ley .l-choca { border: 2px solid #ff453a; }
         .bp-foot { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--border); }
-        .bp-foot span { margin-right: auto; font-size: 0.72rem; color: var(--text-muted); }
+        .bp-foot > span { margin-right: auto; font-size: 0.72rem; color: var(--text-muted); }
         .bp-foot button { font-size: 0.84rem !important; padding: 9px 16px !important; }
         .bp-conf { position: absolute; right: 18px; bottom: 64px; width: min(520px, calc(100% - 36px)); max-height: 70%; overflow-y: auto; padding: 16px; border-radius: 14px; background: var(--bg-panel); border: 1px solid var(--accent); box-shadow: 0 20px 60px rgba(0,0,0,0.55); z-index: 5; }
         .bp-conf h4 { margin: 0 0 8px; }
@@ -664,7 +664,67 @@
         .bp-banner small { font-size: 0.72rem; color: var(--text-muted); }
         .bp-banner button { font-family: var(--font); font-size: 0.8rem; font-weight: 700; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-main); cursor: pointer; }
         .bp-banner button.prim { background: var(--accent); border-color: var(--accent); color: #fff; }
-        body.printing .bp-banner, body.printing .btn-borr { display: none !important; }
+        body.printing .bp-banner, body.printing .btn-borr, body.printing .aviso-just { display: none !important; }
+        .bp-mesnav { display: inline-flex; align-items: center; gap: 4px; }
+        .bp-mesnav button { width: 30px; height: 30px; padding: 0 !important; font-size: 1.1rem !important; border-radius: 50% !important; }
+        .bp-mesnav .bp-mes { min-width: 150px; text-align: center; }
+        .bp-modo, .bp-tool { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--bg-cell); border: 1px solid var(--border); gap: 2px; }
+        .bp-modo button, .bp-tool button { border: 0 !important; background: transparent !important; padding: 6px 11px !important; color: var(--text-muted) !important; }
+        .bp-modo button.on, .bp-tool button.on { background: var(--accent) !important; color: #fff !important; }
+        .bp-tool button[data-t="borrar"].on { background: #ff453a !important; }
+        .bp-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .bp-kind label { flex-direction: row !important; }
+        .bp-kind input { display: none; }
+        .bp-kind span { flex: 1; text-align: center; padding: 7px 6px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-muted); font-size: 0.76rem; cursor: pointer; }
+        .bp-kind input:checked + span { border-color: var(--accent); color: var(--text-main); background: color-mix(in srgb, var(--accent) 18%, var(--bg-cell)); }
+        .bp-dur[hidden] { display: none; }
+        .bp-grid-wrap.borrar .bp-h { cursor: crosshair !important; }
+        .bp-grid-wrap.cargando { opacity: 0.4; pointer-events: none; }
+        .bp-prs { position: absolute; top: 2px; right: 2px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; z-index: 2; max-width: 92%; }
+        .bp-pr { font-size: 0.56rem; font-weight: 800; padding: 1px 4px; border-radius: 5px; background: #0a84ff; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; box-shadow: 0 1px 3px rgba(0,0,0,0.4); cursor: grab; touch-action: none; user-select: none; }
+        .bp-pr.vig { background: rgba(10,132,255,0.35); cursor: default; }
+        .bp-pr.sel { outline: 2px solid #fff; }
+        .bp-chip.prueba { border-left-color: #0a84ff; }
+        .bp-h.cambio::before { content: ''; position: absolute; top: 3px; left: 3px; width: 7px; height: 7px; border-radius: 50%; background: #bf5af2; box-shadow: 0 0 0 1.5px #fff; z-index: 2; }
+        .bp-h.quitado { background: repeating-linear-gradient(135deg, rgba(191,90,242,0.35) 0 4px, transparent 4px 8px) !important; }
+        .bp-ley .l-cambio { width: 9px; height: 9px; border-radius: 50%; background: #bf5af2; box-shadow: 0 0 0 1.5px #fff; }
+        .bp-tot { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 9%, var(--bg-cell)); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); margin-bottom: 6px; }
+        .bp-tot-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+        .bp-tot-main small { flex-basis: 100%; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); font-weight: 800; }
+        .bp-tot-main b { font-size: 1.35rem; font-weight: 900; color: var(--accent-light); }
+        .bp-tot-main span, .bp-nec-f span { font-size: 0.7rem; font-weight: 800; }
+        .mas { color: var(--green); } .menos { color: #ff6961; }
+        .bp-tot-fila { display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--text-muted); }
+        .bp-tot-fila b { color: var(--text-main); }
+        .bp-nec { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+        .bp-nec h5 { margin: 0; font-size: 0.72rem; color: var(--text-muted); }
+        .bp-nec-f { display: flex; flex-direction: column; gap: 3px; font-size: 0.74rem; }
+        .bp-nec-f > div:first-child { display: flex; align-items: center; gap: 6px; }
+        .bp-nec-f > div:first-child small { color: var(--text-muted); font-size: 0.64rem; }
+        .bp-nec-f em { margin-left: auto; font-style: normal; font-weight: 900; color: var(--nc); }
+        .bp-nec-f .nec-bar { height: 6px; }
+        .bp-nec-f > small { color: var(--text-muted); font-size: 0.66rem; }
+        .bp-est { display: inline-block; margin-right: 10px; font-size: 0.72rem; color: var(--text-muted); }
+        .bp-est.ok { color: var(--green); font-weight: 800; } .bp-est.obs { color: var(--orange); font-weight: 800; } .bp-est.pend { color: var(--orange); }
+        .bp-causa { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+        .bp-causa label { display: flex; flex-direction: column; gap: 4px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+        .bp-causa .ancho { grid-column: 1 / -1; }
+        .bp-causa select, .bp-causa input { font-family: var(--font); font-size: 0.8rem; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-main); }
+        .bp-banner.aviso { border-style: solid; border-color: rgba(94,92,230,0.6); }
+        .bp-banner input { flex: 1; min-width: 180px; font-family: var(--font); font-size: 0.8rem; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-main); }
+        .bp-banner button.ok { background: var(--green); border-color: var(--green); color: #000; }
+        .bp-banner button.obs { background: var(--orange); border-color: var(--orange); color: #000; }
+        .bp-est-chip { font-size: 0.66rem; padding: 2px 8px; border-radius: 999px; background: rgba(94,92,230,0.3); margin-left: 6px; vertical-align: middle; }
+        .aviso-just { display: flex; align-items: center; gap: 12px; margin: 0 auto 12px; max-width: 1600px; padding: 10px 16px; border-radius: 14px; border: 1px solid rgba(255,159,10,0.55); background: rgba(255,159,10,0.1); }
+        .aviso-just[hidden] { display: none; }
+        .aj-ico { font-size: 1.5rem; }
+        .aj-txt { display: flex; flex-direction: column; margin-right: auto; }
+        .aj-txt b { color: var(--orange); font-size: 0.88rem; }
+        .aj-txt small { font-size: 0.72rem; color: var(--text-muted); }
+        .aj-txt select { font-family: var(--font); font-size: 0.72rem; background: var(--bg-cell); color: var(--text-main); border: 1px solid var(--border); border-radius: 6px; padding: 1px 4px; }
+        .aviso-just button { font-family: var(--font); font-size: 0.8rem; font-weight: 700; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-main); cursor: pointer; }
+        .aviso-just button.prim { background: var(--accent); border-color: var(--accent); color: #fff; }
+        @media (max-width: 900px) { .aviso-just { flex-wrap: wrap; margin: 0 12px 12px; } .bp-modo, .bp-mesnav { order: 3; } }
         @media (max-width: 900px) {
             .bp-overlay { padding: 0; }
             .bp-box { height: 100vh; border-radius: 0; }
@@ -787,7 +847,8 @@
         .lg-franjas { display: inline-flex; flex-direction: column; justify-content: space-between; width: 22px; height: 22px; padding: 1px 0; border-radius: 6px; background: rgba(127,127,127,0.15); }
         .lg-franjas i { display: block; height: 5px; border-radius: 3px; }
 
-        .analisis-info { display: none; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+        .analisis-info { display: none; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+        .analisis-info .at-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); column-gap: 32px; }
         .an-card { background: var(--bg-panel); border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow-3d); min-width: 0; animation: cardIn 0.5s ease both; }
         .an-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
         .an-head h3 { font-size: 1rem; font-weight: 800; }
@@ -1660,12 +1721,12 @@
         body.printing .cs-sub { font-size: 0.42rem; }
         body.printing .cs-ico { font-size: 0.7rem; }
         body.printing .cs-just { animation: none; }
-        body.printing .analisis-info { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; margin-top: 8px; align-items: start; break-inside: avoid; }
+        body.printing .analisis-info { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; align-items: start; break-inside: avoid; }
         body.printing .an-card { padding: 10px 14px; border: 1px solid #bbb; border-radius: 8px; animation: none; break-inside: avoid; }
         body.printing .an-head { margin-bottom: 4px; }
         body.printing .an-head h3 { font-size: 0.85rem; text-transform: uppercase; }
         body.printing .an-leyenda, body.printing .an-nota { font-size: 0.6rem; }
-        body.printing .graf-acum { width: 100%; height: auto; max-height: 520px; }
+        body.printing .graf-acum { width: 100%; height: auto; max-height: 430px; }
         body.printing .g-real { stroke: #0a5bd8; } body.printing .g-area { fill: #0a5bd8; opacity: 0.1; } body.printing .g-dot { fill: #0a5bd8; stroke: #fff; } body.printing .lg-real { background: #0a5bd8; }
         body.printing .g-plan { stroke: #555; } body.printing .g-grid { stroke: #bbb; opacity: 1; }
         body.printing .g-hoy { stroke: #000; } body.printing .g-hoytxt { fill: #000; }
@@ -1802,6 +1863,7 @@
     <div class="pr-pag1" id="printPag1">
     <div class="kpi-container" id="kpiContainer"></div>
     <div class="bp-banner" id="bpBanner" hidden></div>
+    <div class="aviso-just" id="avisoJust" hidden></div>
     <div class="prisma-bar" id="prismaBar" hidden>
         <span>Planificación a mostrar:</span>
         <div class="anim-seg" role="radiogroup" aria-label="Vista de turnos modificados">
@@ -1831,22 +1893,25 @@
     <div class="jf-overlay bp-overlay" id="borrModal">
         <div class="bp-box" role="dialog" aria-modal="true" aria-labelledby="bpTitulo">
             <div class="bp-head">
-                <h3 id="bpTitulo">🧩 Borrador de planificación</h3><span class="bp-mes" id="bpMes"></span>
+                <h3 id="bpTitulo">🧩 Borrador de planificación</h3>
+                <div class="bp-mesnav"><button onclick="bpCambiarMes(-1)" aria-label="Mes anterior">‹</button><span class="bp-mes" id="bpMes"></span><button onclick="bpCambiarMes(1)" aria-label="Mes siguiente">›</button></div>
+                <div class="bp-modo" role="group" aria-label="Tipo de borrador"><button data-m="nuevo" onclick="bpSetModo('nuevo')" title="Armar el plan en turnos libres">🆕 Plan nuevo</button><button data-m="reprog" onclick="bpSetModo('reprog')" title="Copiar el plan vigente para reordenarlo; se carga como modificaciones">🔁 Reprogramar</button></div>
                 <div class="bp-head-acc"><button id="bpDeshacer" onclick="bpDeshacer()" title="Deshacer (Ctrl+Z)">↶ Deshacer</button><button onclick="bpCompactar()" title="Quita los huecos entre bloques">⇤ Compactar</button><button onclick="bpVaciar()">🗑 Vaciar</button><button class="ly-cerrar" onclick="cerrarBorrador()" aria-label="Cerrar">✕</button></div>
             </div>
             <div class="bp-cuerpo">
                 <aside class="bp-panel">
                     <section class="bp-sec">
                         <h4>1 · Nuevo bloque</h4>
+                        <div class="bp-kind"><label><input type="radio" name="bpKind" value="prod" checked onchange="bpResumenNuevo()"><span>🧱 Producción</span></label><label><input type="radio" name="bpKind" value="prueba" onchange="bpResumenNuevo()"><span>🔬 Prueba</span></label></div>
                         <label>Tipo de ladrillo<select id="bpTipo" onchange="bpLlenarMoldes()"></select></label>
                         <label>Molde<select id="bpMolde" onchange="bpResumenNuevo()"></select></label>
-                        <div class="bp-dur">
+                        <div class="bp-dur" id="bpDurWrap">
                             <label>Días<input type="number" id="bpDias" min="0" max="31" value="1" oninput="bpResumenNuevo()"></label>
                             <label>Turnos<input type="number" id="bpTurnos" min="0" max="2" value="0" oninput="bpResumenNuevo()"></label>
                             <label class="bp-medio"><input type="checkbox" id="bpMedio" onchange="bpResumenNuevo()"> + ½ turno</label>
                         </div>
                         <div class="bp-nuevo-res" id="bpNuevoRes"></div>
-                        <button class="prim" onclick="bpCrear()">➕ Crear bloque</button>
+                        <button class="prim" id="bpCrearBtn" onclick="bpCrear()">➕ Crear bloque</button>
                     </section>
                     <section class="bp-sec">
                         <h4>2 · Bandeja <small>arrastrá al calendario</small></h4>
@@ -1857,12 +1922,12 @@
                     <section class="bp-sec"><h4>Resumen</h4><div id="bpResumen"></div></section>
                 </aside>
                 <div class="bp-main">
-                    <div class="bp-tools"><label><input type="checkbox" id="bpVerPlan" checked onchange="bpRender()"> Mostrar plan vigente</label><span>Arrastrá los bloques · la mitad de abajo de un turno = desde las 4 h · soltar sobre un bloque lo intercala · clic para editar · arrastrar a la bandeja para sacarlo</span></div>
+                    <div class="bp-tools"><div class="bp-tool" role="group" aria-label="Herramienta"><button data-t="mover" onclick="bpSetTool('mover')">✋ Mover</button><button data-t="borrar" onclick="bpSetTool('borrar')" title="Arrastrá sobre los turnos o medios turnos a borrar (tecla B)">✂ Borrar turnos</button></div><label><input type="checkbox" id="bpVerPlan" checked onchange="bpRender()"> <span id="bpVerPlanLbl">Mostrar plan vigente</span></label><span>Mitad de abajo de un turno = sus últimas 4 h · soltar sobre un bloque lo intercala · clic para editar · arrastrar a la bandeja para sacarlo</span></div>
                     <div class="bp-grid-wrap" id="bpGridWrap"></div>
-                    <div class="bp-ley"><span><i class="l-lock"></i>Turno pasado / en curso</span><span><i class="l-ghost"></i>Plan vigente</span><span><i class="l-choca"></i>Se superpone con el plan vigente</span></div>
+                    <div class="bp-ley"><span><i class="l-lock"></i>Turno pasado / en curso</span><span><i class="l-ghost"></i>Plan vigente</span><span><i class="l-choca"></i>Se superpone con el plan vigente</span><span><i class="l-cambio"></i>Cambia respecto del vigente</span><span>🔬 Prueba</span></div>
                 </div>
             </div>
-            <div class="bp-foot"><span id="bpMsg">El borrador se guarda en este navegador.</span><button onclick="bpVistaPrevia()">👁 Vista previa en el calendario</button><button class="prim" onclick="bpConfirmarGenerar()">✅ Generar planificación</button></div>
+            <div class="bp-foot"><span id="bpMsg"></span><button id="bpCompBtn" onclick="bpCompartir()" title="Guarda el borrador en la planilla para que Comercial lo revise">☁ Compartir con Comercial</button><button onclick="bpVistaPrevia()">👁 Vista previa</button><button class="prim" onclick="bpConfirmarGenerar()"><span id="bpGenTxt">✅ Generar planificación</span></button></div>
             <div class="bp-conf" id="bpConf" hidden></div>
         </div>
     </div>
@@ -2253,7 +2318,7 @@
         let isMobileState = window.innerWidth <= 768;
         let catalogo = { exacto: new Map(), porTipoNum: new Map(), cargado: false };
         let matchPruebas = { plan: new Map(), real: new Map(), porMolde: new Map() };
-        let moldesExt = { estados: new Map(), prod: new Map(), turnosInf: new Map(), horas: new Map(), promedios: new Map(), justif: new Map(), justTurno: new Map(), catalogo: null, coment: new Map(), objetivos: new Map(), base: new Map(), recomendaciones: [], necesidades: [], modificaciones: [], finalizados: new Map(), historial: new Map(), validaciones: new Map(), informe: false, cargado: false, rango: '', diasPromedio: 365 };
+        let moldesExt = { estados: new Map(), prod: new Map(), turnosInf: new Map(), horas: new Map(), promedios: new Map(), justif: new Map(), justTurno: new Map(), catalogo: null, coment: new Map(), objetivos: new Map(), base: new Map(), recomendaciones: [], necesidades: [], modificaciones: [], finalizados: new Map(), historial: new Map(), validaciones: new Map(), borradores: new Map(), informe: false, cargado: false, rango: '', diasPromedio: 365 };
         let printState = null;
         let desviosMes = { lista: [], porInicio: new Map() };
         const colorCache = {};
@@ -2480,7 +2545,7 @@
         }
 
         function extVacio(rango) {
-            return { estados: new Map(), prod: new Map(), turnosInf: new Map(), horas: new Map(), promedios: new Map(), justif: new Map(), justTurno: new Map(), catalogo: null, coment: new Map(), objetivos: new Map(), base: new Map(), recomendaciones: [], necesidades: [], modificaciones: [], finalizados: new Map(), historial: new Map(), validaciones: new Map(), informe: false, cargado: false, rango: rango || '', diasPromedio: 365 };
+            return { estados: new Map(), prod: new Map(), turnosInf: new Map(), horas: new Map(), promedios: new Map(), justif: new Map(), justTurno: new Map(), catalogo: null, coment: new Map(), objetivos: new Map(), base: new Map(), recomendaciones: [], necesidades: [], modificaciones: [], finalizados: new Map(), historial: new Map(), validaciones: new Map(), borradores: new Map(), informe: false, cargado: false, rango: rango || '', diasPromedio: 365 };
         }
 
         function normalizarEstadoRec(e) {
@@ -2546,6 +2611,12 @@
                 aplicadoEn: r['Aplicado en'] || '', propuesta: leerPropuesta(r['Propuesta']), nuevoInicio: r['Nuevo inicio'] || '', afectacion: r['Afectación'] || ''
             }));
             ext.necesidades = (j.necesidades || []).map(leerNecesidad).filter(n => n.tipo && n.pallets > 0);
+            (j.borradores || []).forEach(r => {
+                if (!/^\d{4}-\d{2}$/.test(r['Mes'] || '')) return;
+                let datos = null;
+                try { datos = JSON.parse(r['Datos'] || 'null'); } catch (e) { }
+                ext.borradores.set(r['Mes'], { datos, autor: r['Autor'], marca: r['Marca temporal'], estado: r['Estado'] || 'En revisión', comentario: r['Comentario'] || '', reviso: r['Revisó'] || '', marcaRev: r['Marca revisión'] || '' });
+            });
             (j.historialEstados || []).forEach(r => {
                 const num = (String(r['N°'] || '').match(/\d+/) || [])[0];
                 if (!num) return;
@@ -3012,6 +3083,25 @@
         function cerrarCausas() { document.getElementById('causasModal').classList.remove('open'); }
 
         let recorrido = null;
+        function diasAvisoJust() { let d = 3; try { d = parseInt(localStorage.getItem('avisoJustDias')) || 3; } catch (e) { } return d; }
+        function finTurnoMs(ds, t) { return new Date(ds + 'T00:00:00').getTime() + (TURNO_HORARIO[t].ini + HORAS_TURNO) * 3600000; }
+        function avisoJustificar() {
+            const el = document.getElementById('avisoJust');
+            if (!el) return;
+            let posp = '';
+            try { posp = localStorage.getItem('avisoJustPosp') || ''; } catch (e) { }
+            if (modo !== 'produccion' || currentView !== 'cumpl' || printState || posp === hoyStr()) { el.hidden = true; return; }
+            const dias = diasAvisoJust();
+            const lim = Date.now() - dias * 86400000;
+            const viejos = pendientesJustificar().filter(p => p.tipo === 'mod' ? finTurnoMs(p.m.ff, p.m.tf) < lim : finTurnoMs(p.e.hasta.fecha, p.e.hasta.turno) < lim);
+            if (!viejos.length) { el.hidden = true; return; }
+            const mas = viejos.reduce((a, p) => Math.min(a, p.tipo === 'mod' ? finTurnoMs(p.m.ff, p.m.tf) : finTurnoMs(p.e.hasta.fecha, p.e.hasta.turno)), Infinity);
+            const hace = Math.floor((Date.now() - mas) / 86400000);
+            el.hidden = false;
+            el.innerHTML = `<div class="aj-ico">⏰</div><div class="aj-txt"><b>${viejos.length} bloque${viejos.length > 1 ? 's' : ''} cerrado${viejos.length > 1 ? 's' : ''} hace más de ${dias} día${dias > 1 ? 's' : ''} sin justificar</b><small>El más antiguo terminó hace ${hace} días · avisar después de <select onchange="cambiarDiasAviso(this.value)" aria-label="Días para avisar">${[1, 2, 3, 5, 7, 10].map(d => `<option value="${d}"${d === dias ? ' selected' : ''}>${d} día${d > 1 ? 's' : ''}</option>`).join('')}</select></small></div><button class="prim" onclick="iniciarRecorrido()">📝 Justificar ahora</button><button onclick="posponerAvisoJust()">Hoy no</button>`;
+        }
+        function cambiarDiasAviso(v) { try { localStorage.setItem('avisoJustDias', String(v)); } catch (e) { } avisoJustificar(); }
+        function posponerAvisoJust() { try { localStorage.setItem('avisoJustPosp', hoyStr()); } catch (e) { } avisoJustificar(); toast('El aviso vuelve mañana', 'ok'); }
         function pendientesJustificar() {
             const out = [];
             desviosMes.lista.forEach(e => { if (e.pendientes && e.pendientes.length) out.push({ tipo: 'desvio', k: e.pendientes[0], e, orden: e.pendientes[0] }); });
@@ -3726,6 +3816,7 @@
         function planVista() { return leerVistaPrisma() === 'orig' ? (planBase || planData) : (planUltimo || planData); }
         function renderGantt() {
             bpBanner();
+            avisoJustificar();
             if (currentView === 'plan' && !printState && borrPreview && borr && borr.mes === mesClave()) return conPlan(bpDatosVista(), renderGanttInterno);
             if (currentView === 'plan' && !printState) return conPlan(planVista(), renderGanttInterno);
             return renderGanttInterno();
@@ -4327,7 +4418,7 @@
             graficoConOriginal = false;
             const dias = new Date(year, month + 1, 0).getDate();
             const hoy = hoyStr();
-            const W = 640, H = 230, ml = 52, mr = 104, mt = 14, mb = 28;
+            const W = 1180, H = 400, ml = 56, mr = 120, mt = 16, mb = 30;
             const pts = [];
             for (let d = 1; d <= dias; d++) {
                 const ds = formatYYYYMMDD(new Date(year, month, d));
@@ -5411,7 +5502,7 @@
             return p.tn * 1000 / b.kgPallet;
         }
 
-        let borr = null, bpHist = [], bpDrag = null, bpSelId = null, borrPreview = false, bpOcupado = false;
+        let borr = null, bpHist = [], bpDrag = null, bpSelId = null, borrPreview = false, bpOcupado = false, bpTool = 'mover', bpSoloLectura = false;
         const BP_U = 6;
         function bpClave() { return 'borrador_' + mesClave(); }
         function bpNDias() { return new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate(); }
@@ -5424,20 +5515,44 @@
             for (let u = 0; u < U; u += 2) { const x = bpTurnoU(u); if (estadoTurno(x.ds, x.t) === 'futuro') return u; }
             return U;
         }
+        function bpMedia(t) { const h = (TURNO_HORARIO[t].ini + HORAS_TURNO / 2 + 24) % 24; return String(h).padStart(2, '0') + ':00'; }
+        function bpIdMolde(s) { const r = resolverMolde(s); return (r.molde || s) + '|' + (r.variante || ''); }
+        function bpMoldeDe(t) {
+            const id = t.moldeCompleto + '|' + (t.variante || '');
+            return catalogoMoldes().find(m => bpIdMolde(m) === id) || t.moldeCompleto;
+        }
+        function bpVig(u) {
+            const v = ventanasProd(bpBase()[bpKeyU(u)]);
+            const a = (u % 2) * 4, b = a + 4;
+            let mejor = null, sol = 0.01;
+            v.forEach(w => { const s = Math.min(b, w.ini + w.dur) - Math.max(a, w.ini); if (s > sol) { sol = s; mejor = w.t; } });
+            return mejor;
+        }
+        function bpNuevoBorr() { return { v: 2, mes: mesClave(), modo: 'nuevo', bloques: [], bandeja: [], pruebas: [], sig: 1, rev: 0, compartido: 0 }; }
+        function bpNormal(b) {
+            if (!b || !Array.isArray(b.bloques) || !Array.isArray(b.bandeja)) return null;
+            b.pruebas = Array.isArray(b.pruebas) ? b.pruebas : [];
+            b.modo = b.modo === 'reprog' ? 'reprog' : 'nuevo';
+            b.sig = b.sig || 1; b.rev = b.rev || 0; b.compartido = b.compartido || 0;
+            return b;
+        }
+        function bpRemoto(mes) { return moldesExt.borradores ? moldesExt.borradores.get(mes || mesClave()) || null : null; }
         function bpCargar() {
-            let b = null;
-            try { b = JSON.parse(localStorage.getItem(bpClave()) || 'null'); } catch (e) { }
-            borr = b && Array.isArray(b.bloques) && Array.isArray(b.bandeja) ? b : { mes: mesClave(), bloques: [], bandeja: [], sig: 1 };
+            let local = null;
+            try { local = bpNormal(JSON.parse(localStorage.getItem(bpClave()) || 'null')); } catch (e) { }
+            const rem = bpRemoto();
+            const remDatos = rem && rem.estado !== 'Publicado' ? bpNormal(rem.datos) : null;
+            borr = local && (!remDatos || local.rev >= remDatos.rev) ? local : (remDatos ? JSON.parse(JSON.stringify(remDatos)) : bpNuevoBorr());
             borr.mes = mesClave();
             bpHist = [];
         }
-        function bpGuardar() { try { localStorage.setItem(bpClave(), JSON.stringify(borr)); } catch (e) { } }
+        function bpGuardar() { borr.rev = Date.now(); try { localStorage.setItem(bpClave(), JSON.stringify(borr)); } catch (e) { } }
         function bpSnap() { bpHist.push(JSON.stringify(borr)); if (bpHist.length > 40) bpHist.shift(); }
         function bpDeshacer() { if (!bpHist.length) return; borr = JSON.parse(bpHist.pop()); bpGuardar(); bpRender(); }
         function bpProd(molde) { const r = resolverMolde(molde); const mc = r.molde || molde; return { moldeCompleto: mc, variante: r.variante || '', baseName: getBaseName(mc), number: getMoldNumber(mc), tarea: 'Producción', horas: HORAS_TURNO }; }
         function bpTn(b) { const p = promedioProducto(bpProd(b.molde)); return p ? p.tn * b.len / 2 : null; }
         function bpLen(len) { const t = len / 2; return `${fmtDias(t)} turno${t === 1 ? '' : 's'}${len >= BP_U ? ` · ${fmtDias(Math.round(len / BP_U * 10) / 10)} d` : ''}`; }
-        function bpBuscar(id) { return borr.bloques.find(b => b.id === id) || borr.bandeja.find(b => b.id === id) || null; }
+        function bpBuscar(id) { return borr.bloques.find(b => b.id === id) || borr.bandeja.find(b => b.id === id) || borr.pruebas.find(b => b.id === id) || null; }
         function bpBase() { return planUltimo || planData; }
         function bpOcupBase(k) {
             const v = ventanasProd(bpBase()[k]);
@@ -5445,22 +5560,63 @@
         }
         function bpEstadoMolde(m) { const e = estadoMolde(m); return e ? e.nivel : ''; }
         function bpIco(n) { return n === 'ok' ? '🟢' : n === 'amber' ? '🟠' : n === 'red' ? '🔴' : '⚪'; }
+        function bpReprog() { return borr && borr.modo === 'reprog'; }
 
         function abrirBorrador() {
             if (modo !== 'produccion') return;
-            if (!borr || borr.mes !== mesClave()) bpCargar();
+            if (!borr || borr.mes !== mesClave() || bpSoloLectura) bpCargar();
+            bpSoloLectura = false;
             borrPreview = false;
-            const mes = currentDate.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
-            document.getElementById('bpMes').textContent = mes.charAt(0).toUpperCase() + mes.slice(1);
+            bpTool = 'mover';
             bpLlenarTipos();
             bpSelId = null;
             bpCerrarConf();
-            document.getElementById('bpMsg').textContent = '';
             document.getElementById('borrModal').classList.add('open');
             bpRender();
             renderGantt();
         }
         function cerrarBorrador() { document.getElementById('borrModal').classList.remove('open'); bpCancelarDrag(); }
+        async function bpCambiarMes(d) {
+            if (bpOcupado) return;
+            bpOcupado = true;
+            document.getElementById('bpGridWrap').classList.add('cargando');
+            try {
+                currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + d, 1);
+                await loadData(false, true);
+                bpCargar(); bpSelId = null; bpLlenarTipos(); bpCerrarConf(); bpRender();
+            } finally { bpOcupado = false; document.getElementById('bpGridWrap').classList.remove('cargando'); }
+        }
+        function bpSetModo(m) {
+            if (!borr || borr.modo === m) return;
+            const hay = borr.bloques.length;
+            if (m === 'reprog') {
+                bpSnap();
+                borr.modo = 'reprog';
+                bpDesdeVigente(true);
+                toast(hay ? '🔁 Reprogramación: el calendario se cargó con el plan vigente (↶ Deshacer para volver)' : '🔁 Reprogramación: se copió el plan vigente desde el próximo turno', 'ok');
+            } else {
+                bpSnap();
+                borr.modo = 'nuevo';
+                borr.bloques = [];
+                toast('🆕 Plan nuevo: se arma sobre turnos libres (↶ Deshacer para volver)', 'ok');
+            }
+            bpSelId = null;
+            bpGuardar(); bpRender();
+        }
+        function bpDesdeVigente(silencio) {
+            const libre = bpLibre(), U = bpUTot();
+            const nuevos = [];
+            let act = null;
+            for (let u = libre; u < U; u++) {
+                const t = bpVig(u);
+                const m = t ? bpMoldeDe(t) : null;
+                if (act && m && bpIdMolde(act.molde) === bpIdMolde(m) && act.ini + act.len === u) { act.len++; continue; }
+                act = m ? { id: 'b' + (borr.sig++), molde: m, ini: u, len: 1 } : null;
+                if (act) nuevos.push(act);
+            }
+            borr.bloques = nuevos;
+            if (!silencio && !nuevos.length) toast('No hay plan vigente a futuro en este mes', 'warn');
+        }
 
         function bpLlenarTipos() {
             const sel = document.getElementById('bpTipo');
@@ -5480,24 +5636,31 @@
             sel.innerHTML = lista.slice().sort((a, b) => rank[bpEstadoMolde(a)] - rank[bpEstadoMolde(b)] || a.localeCompare(b, 'es', { numeric: true })).map(m => { const n = bpEstadoMolde(m); const e = estadoMolde(m); return `<option value="${escAttr(m)}">${bpIco(n)} ${escAttr(m)}${e ? ' · ' + escAttr(e.texto) : ''}</option>`; }).join('');
             bpResumenNuevo();
         }
+        function bpKindNuevo() { const r = document.querySelector('input[name="bpKind"]:checked'); return r ? r.value : 'prod'; }
         function bpLenNuevo() {
+            if (bpKindNuevo() === 'prueba') return 2;
             const d = Math.max(0, Math.min(31, parseInt(document.getElementById('bpDias').value) || 0));
             const t = Math.max(0, Math.min(2, parseInt(document.getElementById('bpTurnos').value) || 0));
             return (d * 3 + t) * 2 + (document.getElementById('bpMedio').checked ? 1 : 0);
         }
         function bpResumenNuevo() {
+            const prueba = bpKindNuevo() === 'prueba';
+            document.getElementById('bpDurWrap').hidden = prueba;
+            document.getElementById('bpCrearBtn').textContent = prueba ? '🔬 Crear prueba' : '➕ Crear bloque';
             const len = bpLenNuevo(), m = document.getElementById('bpMolde').value;
             const el = document.getElementById('bpNuevoRes');
             if (!m || !len) { el.innerHTML = '<span class="bp-err">Elegí un molde y una duración mayor a cero.</span>'; return; }
-            const tn = bpTn({ molde: m, len });
             const c = getBrickColor(getBaseName(m), getMoldNumber(m));
+            if (prueba) { el.innerHTML = `<i style="background:${c}"></i><b>Prueba de 1 turno</b> · no ocupa la producción`; return; }
+            const tn = bpTn({ molde: m, len });
             el.innerHTML = `<i style="background:${c}"></i><b>${bpLen(len)}</b>${tn ? ` · ≈ ${fmtTn0(tn)} Tn` : ''}`;
         }
         function bpCrear() {
             const len = bpLenNuevo(), molde = document.getElementById('bpMolde').value;
             if (!molde || !len) { bpResumenNuevo(); return; }
             bpSnap();
-            const b = { id: 'b' + (borr.sig++), molde, len };
+            const b = { id: (bpKindNuevo() === 'prueba' ? 'p' : 'b') + (borr.sig++), molde, len };
+            if (bpKindNuevo() === 'prueba') b.kind = 'prueba';
             borr.bandeja.push(b);
             bpSelId = b.id;
             bpGuardar(); bpRender();
@@ -5506,6 +5669,7 @@
         function bpColocar(id, u, silencio) {
             const b = bpBuscar(id);
             if (!b) return false;
+            if (b.kind === 'prueba') return bpColocarPrueba(id, u, silencio);
             const antes = JSON.stringify(borr);
             borr.bloques = borr.bloques.filter(x => x.id !== id);
             borr.bandeja = borr.bandeja.filter(x => x.id !== id);
@@ -5528,12 +5692,23 @@
             }
             return true;
         }
+        function bpColocarPrueba(id, u, silencio) {
+            const b = bpBuscar(id);
+            if (!b) return false;
+            const u2 = u - (u % 2);
+            if (u2 < bpLibre() || u2 >= bpUTot()) { if (!silencio) toast('Las pruebas van en turnos futuros', 'warn'); return false; }
+            borr.bandeja = borr.bandeja.filter(x => x.id !== id);
+            borr.pruebas = borr.pruebas.filter(x => x.id !== id);
+            borr.pruebas.push({ id: b.id, molde: b.molde, kind: 'prueba', len: 2, u: u2 });
+            return true;
+        }
         function bpABandeja(id) {
-            const b = borr.bloques.find(x => x.id === id);
+            const b = borr.bloques.find(x => x.id === id) || borr.pruebas.find(x => x.id === id);
             if (!b) return;
             bpSnap();
             borr.bloques = borr.bloques.filter(x => x.id !== id);
-            delete b.ini;
+            borr.pruebas = borr.pruebas.filter(x => x.id !== id);
+            delete b.ini; delete b.u;
             borr.bandeja.push(b);
             bpGuardar(); bpRender();
         }
@@ -5541,12 +5716,31 @@
             bpSnap();
             borr.bloques = borr.bloques.filter(x => x.id !== id);
             borr.bandeja = borr.bandeja.filter(x => x.id !== id);
+            borr.pruebas = borr.pruebas.filter(x => x.id !== id);
             if (bpSelId === id) bpSelId = null;
             bpGuardar(); bpRender();
         }
+        function bpBorrarRango(u0, u1) {
+            const a = Math.max(Math.min(u0, u1), bpLibre()), z = Math.max(u0, u1) + 1;
+            if (z <= a) { toast('Sólo se pueden borrar turnos futuros', 'warn'); return; }
+            const afect = borr.bloques.filter(b => b.ini < z && b.ini + b.len > a);
+            if (!afect.length) return;
+            bpSnap();
+            const nuevos = [];
+            borr.bloques.forEach(b => {
+                const e = b.ini + b.len;
+                if (e <= a || b.ini >= z) { nuevos.push(b); return; }
+                if (b.ini < a) nuevos.push(Object.assign({}, b, { len: a - b.ini }));
+                if (e > z) nuevos.push({ id: b.ini < a ? 'b' + (borr.sig++) : b.id, molde: b.molde, ini: z, len: e - z });
+            });
+            borr.bloques = nuevos.sort((x, y) => x.ini - y.ini);
+            if (bpSelId && !bpBuscar(bpSelId)) bpSelId = null;
+            bpGuardar(); bpRender();
+            toast(`✂ Se borraron ${fmtDias((z - a) / 2)} turno${z - a === 2 ? '' : 's'}`, 'ok');
+        }
         function bpCambiarLen(id, d) {
             const b = bpBuscar(id);
-            if (!b) return;
+            if (!b || b.kind === 'prueba') return;
             const nuevo = Math.max(1, b.len + d);
             if (nuevo === b.len) return;
             bpSnap();
@@ -5573,16 +5767,14 @@
             bpColocar(id, destino);
             bpGuardar(); bpRender();
         }
+        function bpFinUltimo() { return borr.bloques.reduce((a, o) => Math.max(a, o.ini + o.len), 0); }
         function bpAutoColocar() {
-            if (!borr.bandeja.length) { toast('La bandeja está vacía', 'warn'); return; }
+            const prod = borr.bandeja.filter(b => b.kind !== 'prueba');
+            if (!prod.length) { toast('No hay bloques de producción en la bandeja', 'warn'); return; }
             bpSnap();
             let n = 0;
-            for (const b of borr.bandeja.slice()) {
-                const fin = borr.bloques.reduce((a, o) => Math.max(a, o.ini + o.len), 0);
-                if (!bpColocar(b.id, Math.max(fin, bpLibre()), true)) break;
-                n++;
-            }
-            const resto = borr.bandeja.length;
+            for (const b of prod) { if (!bpColocar(b.id, Math.max(bpFinUltimo(), bpLibre()), true)) break; n++; }
+            const resto = borr.bandeja.filter(b => b.kind !== 'prueba').length;
             bpGuardar(); bpRender();
             toast(resto ? `Se colocaron ${n} bloques · ${resto} no entra${resto > 1 ? 'n' : ''} en el mes` : `✅ ${n} bloque${n > 1 ? 's' : ''} colocado${n > 1 ? 's' : ''} en orden`, resto ? 'warn' : 'ok');
         }
@@ -5594,18 +5786,29 @@
             bpGuardar(); bpRender();
         }
         function bpVaciar() {
-            if (!borr.bloques.length && !borr.bandeja.length) return;
+            if (!borr.bloques.length && !borr.bandeja.length && !borr.pruebas.length) return;
             bpSnap();
-            borr.bloques = []; borr.bandeja = []; bpSelId = null;
+            borr.bloques = []; borr.bandeja = []; borr.pruebas = []; bpSelId = null;
             bpGuardar(); bpRender();
             toast('Borrador vacío · ↶ Deshacer para recuperarlo', 'warn');
         }
+        function bpSetTool(t) { bpTool = t; bpRender(); }
+
         function bpRender() {
             if (!borr) return;
-            const U = bpUTot(), nd = bpNDias(), libre = bpLibre();
+            const U = bpUTot(), nd = bpNDias(), libre = bpLibre(), reprog = bpReprog();
+            const mes = currentDate.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+            document.getElementById('bpMes').textContent = mes.charAt(0).toUpperCase() + mes.slice(1);
             const verPlan = document.getElementById('bpVerPlan').checked;
+            document.getElementById('bpVerPlanLbl').textContent = reprog ? 'Marcar cambios vs. plan vigente' : 'Mostrar plan vigente';
+            document.querySelectorAll('.bp-modo button').forEach(b => b.classList.toggle('on', b.dataset.m === borr.modo));
+            document.querySelectorAll('.bp-tool button').forEach(b => b.classList.toggle('on', b.dataset.t === bpTool));
+            document.getElementById('bpGridWrap').classList.toggle('borrar', bpTool === 'borrar');
+            document.getElementById('bpGenTxt').textContent = reprog ? '✅ Generar modificaciones' : '✅ Generar planificación';
             const porU = new Array(U).fill(null);
             borr.bloques.forEach(b => { for (let u = b.ini; u < b.ini + b.len && u < U; u++) porU[u] = b; });
+            const prPorTurno = new Map();
+            borr.pruebas.forEach(p => { const k = bpKeyU(p.u); if (!prPorTurno.has(k)) prPorTurno.set(k, []); prPorTurno.get(k).push(p); });
             const hoy = hoyStr();
             let h = '<table class="bp-grid"><thead><tr><th></th>';
             for (let d = 0; d < nd; d++) {
@@ -5619,6 +5822,8 @@
                     const k = key(bpDs(d), t);
                     const ocB = bpOcupBase(k);
                     const seqB = getProdSeq(bpBase()[k]);
+                    const prVig = (bpBase()[k] || []).filter(x => x.tarea === 'Prueba');
+                    const prB = prPorTurno.get(k) || [];
                     h += '<td>';
                     for (let hh = 0; hh < 2; hh++) {
                         const u = d * BP_U + ti * 2 + hh;
@@ -5633,17 +5838,24 @@
                             if (u === b.ini) cls.push('ini');
                             if (u === b.ini + b.len - 1) cls.push('fin');
                             if (b.id === bpSelId) cls.push('sel');
-                            if (ocB[hh]) cls.push('choca');
+                            if (!reprog && ocB[hh]) cls.push('choca');
                             if (lock) cls.push('vencido');
                             st = `background:${c};color:${pickTextColor(c)}`;
                             if (u === b.ini) inner = `<span class="bp-lbl"><b>${escAttr(nombreProducto(p))}</b><small>${p.number}</small></span>`;
-                        } else if (ocB[hh] && verPlan) {
+                        } else if (ocB[hh] && (verPlan || lock)) {
                             const m = seqB[hh && seqB.length > 1 ? seqB.length - 1 : 0];
                             cls.push('ghost');
                             if (m) st = `--gc:${getBrickColor(m.baseName, m.number)}`;
                         }
+                        if (reprog && verPlan && !lock) {
+                            const v = bpVig(u);
+                            const vid = v ? v.moldeCompleto + '|' + (v.variante || '') : null;
+                            const did = b ? bpIdMolde(b.molde) : null;
+                            if (vid !== did) { cls.push('cambio'); if (!b) cls.push('quitado'); }
+                        }
                         h += `<div class="${cls.join(' ')}" data-u="${u}"${b ? ` data-b="${b.id}"` : ''}${st ? ` style="${st}"` : ''}>${inner}</div>`;
                     }
+                    if (prB.length || prVig.length) h += `<div class="bp-prs">${prVig.map(x => `<span class="bp-pr vig" title="Prueba del plan vigente: ${escAttr(x.moldeCompleto)}">🔬${escAttr(nombreProducto(x))}</span>`).join('')}${prB.map(x => `<span class="bp-pr${x.id === bpSelId ? ' sel' : ''}" data-pr="${x.id}" title="Prueba del borrador: ${escAttr(x.molde)}">🔬${escAttr(nombreProducto(bpProd(x.molde)))}</span>`).join('')}</div>`;
                     h += '</td>';
                 }
                 h += '</tr>';
@@ -5652,11 +5864,13 @@
             document.getElementById('bpGridWrap').innerHTML = h;
             document.getElementById('bpBandeja').innerHTML = borr.bandeja.length ? borr.bandeja.map(b => {
                 const p = bpProd(b.molde), c = getBrickColor(p.baseName, p.number), n = bpEstadoMolde(b.molde);
-                return `<div class="bp-chip${b.id === bpSelId ? ' sel' : ''}" data-tb="${b.id}" style="--c:${c}"><i></i><img src="${getImageSrc(p.baseName)}" alt="" onerror="this.style.display='none'"><span><b>${escAttr(b.molde)}</b><small>${bpIco(n)} ${bpLen(b.len)}</small></span><button onclick="event.stopPropagation(); bpEliminar('${b.id}')" title="Eliminar" aria-label="Eliminar">✕</button></div>`;
+                const pr = b.kind === 'prueba';
+                return `<div class="bp-chip${b.id === bpSelId ? ' sel' : ''}${pr ? ' prueba' : ''}" data-tb="${b.id}" style="--c:${c}"><img src="${getImageSrc(p.baseName)}" alt="" onerror="this.style.display='none'"><span><b>${pr ? '🔬 ' : ''}${escAttr(b.molde)}</b><small>${bpIco(n)} ${pr ? 'Prueba · 1 turno' : bpLen(b.len)}</small></span><button onclick="event.stopPropagation(); bpEliminar('${b.id}')" title="Eliminar" aria-label="Eliminar">✕</button></div>`;
             }).join('') : '<p class="bp-vacio">Creá bloques arriba y arrastralos al calendario.</p>';
             document.getElementById('bpDeshacer').disabled = !bpHist.length;
             bpRenderSel();
             bpRenderResumen();
+            bpRenderEstado();
         }
 
         function bpRenderSel() {
@@ -5664,25 +5878,60 @@
             const b = bpSelId ? bpBuscar(bpSelId) : null;
             sec.hidden = !b;
             if (!b) return;
-            const colocado = typeof b.ini === 'number';
+            const pr = b.kind === 'prueba';
+            const colocado = pr ? typeof b.u === 'number' : typeof b.ini === 'number';
             const tp = tipoProducto(bpProd(b.molde));
             const opciones = ((bpLlenarTipos.mapa && bpLlenarTipos.mapa.get(tp)) || [b.molde]).map(m => `<option value="${escAttr(m)}"${m === b.molde ? ' selected' : ''}>${bpIco(bpEstadoMolde(m))} ${escAttr(m)}</option>`).join('');
             let rango = 'En la bandeja';
-            if (colocado) {
+            if (colocado && pr) { const a = bpTurnoU(b.u); rango = `🔬 Prueba · ${fechaCorta(a.ds)} ${a.t}`; }
+            else if (colocado) {
                 const a = bpTurnoU(b.ini), z = bpTurnoU(b.ini + b.len - 1);
-                rango = `${fechaCorta(a.ds)} ${a.t}${a.h ? ' (2ª mitad)' : ''} → ${fechaCorta(z.ds)} ${z.t}${z.h ? '' : ' (1ª mitad)'}`;
+                rango = `${fechaCorta(a.ds)} ${a.t}${a.h ? ' (desde ' + bpMedia(a.t) + ')' : ''} → ${fechaCorta(z.ds)} ${z.t}${z.h ? '' : ' (hasta ' + bpMedia(z.t) + ')'}`;
             }
-            const tn = bpTn(b);
+            const tn = pr ? null : bpTn(b);
             document.getElementById('bpSel').innerHTML = `<div class="bp-sel-rango">${rango}${tn ? ` · ≈ ${fmtTn0(tn)} Tn` : ''}</div>
                 <label>Molde<select onchange="bpCambiarMolde('${b.id}', this.value)">${opciones}</select></label>
-                <div class="bp-sel-len"><span>Duración <b>${bpLen(b.len)}</b></span><div><button onclick="bpCambiarLen('${b.id}', -6)" title="−1 día">−d</button><button onclick="bpCambiarLen('${b.id}', -2)" title="−1 turno">−t</button><button onclick="bpCambiarLen('${b.id}', -1)" title="−½ turno">−½</button><button onclick="bpCambiarLen('${b.id}', 1)" title="+½ turno">+½</button><button onclick="bpCambiarLen('${b.id}', 2)" title="+1 turno">+t</button><button onclick="bpCambiarLen('${b.id}', 6)" title="+1 día">+d</button></div></div>
-                <div class="bp-sel-acc">${colocado ? `<button onclick="bpPegar('${b.id}')" title="Lo pega al final del bloque anterior">⇤ Pegar al anterior</button><button onclick="bpABandeja('${b.id}')">↩ A la bandeja</button>` : `<button onclick="bpSnap(); bpColocar('${b.id}', Math.max(bpLibre(), borr.bloques.reduce((a, o) => Math.max(a, o.ini + o.len), 0))); bpGuardar(); bpRender()">⤵ Colocar al final</button>`}<button class="peligro" onclick="bpEliminar('${b.id}')">🗑 Eliminar</button></div>`;
+                ${pr ? '' : `<div class="bp-sel-len"><span>Duración <b>${bpLen(b.len)}</b></span><div><button onclick="bpCambiarLen('${b.id}', -6)" title="−1 día">−d</button><button onclick="bpCambiarLen('${b.id}', -2)" title="−1 turno">−t</button><button onclick="bpCambiarLen('${b.id}', -1)" title="−½ turno">−½</button><button onclick="bpCambiarLen('${b.id}', 1)" title="+½ turno">+½</button><button onclick="bpCambiarLen('${b.id}', 2)" title="+1 turno">+t</button><button onclick="bpCambiarLen('${b.id}', 6)" title="+1 día">+d</button></div></div>`}
+                <div class="bp-sel-acc">${colocado ? `${pr ? '' : `<button onclick="bpPegar('${b.id}')" title="Lo pega al final del bloque anterior">⇤ Pegar al anterior</button>`}<button onclick="bpABandeja('${b.id}')">↩ A la bandeja</button>` : pr ? '' : `<button onclick="bpSnap(); bpColocar('${b.id}', Math.max(bpLibre(), bpFinUltimo())); bpGuardar(); bpRender()">⤵ Colocar al final</button>`}<button class="peligro" onclick="bpEliminar('${b.id}')">🗑 Eliminar</button></div>`;
+        }
+
+        function bpTnTurnos(datos, desde, hasta) {
+            return conPlan(datos, () => {
+                let tn = 0;
+                for (let u = desde; u < hasta; u += 2) { const tp = tnPlanTurno(bpKeyU(u), 'prom'); if (tp) tn += tp.tn; }
+                return tn;
+            });
+        }
+        function bpTotales() {
+            const U = bpUTot(), libre = bpLibre();
+            let real = 0;
+            for (let u = 0; u < libre; u += 2) { const r = tnRealTurno(bpKeyU(u)); if (r) real += r.tn || 0; }
+            const vista = bpDatosVista();
+            const futuro = bpTnTurnos(vista, libre, U);
+            const vigFut = bpTnTurnos(bpBase(), libre, U);
+            const borrTn = borr.bloques.filter(b => b.ini >= libre).reduce((a, b) => a + (bpTn(b) || 0), 0);
+            return { real, futuro, vigFut, borrTn, total: real + futuro, totalVig: real + vigFut, libre };
+        }
+        function bpCobertura() {
+            const lista = (moldesExt.necesidades || []).filter(n => n.mes === mesClave());
+            if (!lista.length) return [];
+            const ini = mesClave() + '-01', fin = bpDs(bpNDias() - 1);
+            const vista = bpDatosVista();
+            return lista.map(n => {
+                const hasta = n.limite && n.limite < fin ? n.limite : fin;
+                const enTn = n.unidad === 'Tn';
+                const pB = conPlan(vista, () => palletsPlanTipoBase(n.tipo, ini, hasta));
+                const pV = conPlan(bpBase(), () => palletsPlanTipoBase(n.tipo, ini, hasta));
+                const cB = enTn ? pB.tn : (pB.pallets || 0), cV = enTn ? pV.tn : (pV.pallets || 0);
+                return { n, u: enTn ? 'Tn' : 'pallets', cubre: cB, antes: cV, pct: n.cantidad > 0 ? cB / n.cantidad * 100 : 0 };
+            });
         }
 
         function bpAnalisis() {
-            const U = bpUTot(), libre = bpLibre(), base = bpBase();
+            const U = bpUTot(), libre = bpLibre(), reprog = bpReprog();
             const tipos = new Map();
-            let choques = new Set(), vencidos = 0, cambios = 0, huecos = 0, ocup = 0;
+            const choques = new Set();
+            let vencidos = 0, cambios = 0, huecos = 0, ocup = 0;
             const ord = borr.bloques.slice().sort((a, b) => a.ini - b.ini);
             const molVistos = new Map();
             ord.forEach((b, i) => {
@@ -5690,72 +5939,141 @@
                 const o = tipos.get(tp) || { turnos: 0, tn: 0, c: getBrickColor(p.baseName, p.number) };
                 o.turnos += b.len / 2; o.tn += bpTn(b) || 0; tipos.set(tp, o);
                 if (b.ini < libre) vencidos++;
-                for (let u = b.ini; u < b.ini + b.len; u++) { const oc = bpOcupBase(bpKeyU(u)); if (oc[u % 2]) choques.add(bpKeyU(u)); }
+                if (!reprog) for (let u = b.ini; u < b.ini + b.len; u++) { const oc = bpOcupBase(bpKeyU(u)); if (oc[u % 2]) choques.add(bpKeyU(u)); }
                 if (i > 0 && ord[i - 1].molde !== b.molde) cambios++;
                 if (i > 0 && b.ini > ord[i - 1].ini + ord[i - 1].len) huecos += (b.ini - ord[i - 1].ini - ord[i - 1].len) / 2;
                 ocup += b.len;
                 molVistos.set(b.molde, bpEstadoMolde(b.molde));
             });
+            borr.pruebas.forEach(p => { if (p.u < libre) vencidos++; });
             let libresSinPlan = 0;
             const porU = new Array(U).fill(false);
             ord.forEach(b => { for (let u = b.ini; u < b.ini + b.len && u < U; u++) porU[u] = true; });
-            for (let u = libre; u < U; u++) { if (!porU[u] && !bpOcupBase(bpKeyU(u))[u % 2]) libresSinPlan++; }
+            for (let u = libre; u < U; u++) { if (!porU[u] && (reprog || !bpOcupBase(bpKeyU(u))[u % 2])) libresSinPlan++; }
             const malos = [...molVistos.entries()].filter(([, n]) => n === 'red').map(([m]) => m);
             const calib = [...molVistos.entries()].filter(([, n]) => n === 'amber').map(([m]) => m);
             const fin = mesFinalizado(bpDs(0));
-            return { tipos, choques: choques.size, vencidos, cambios, huecos, ocup, libresSinPlan: libresSinPlan / 2, malos, calib, fin };
+            return { tipos, choques: choques.size, vencidos, cambios, huecos, ocup, libresSinPlan: libresSinPlan / 2, malos, calib, fin, reprog };
         }
 
         function bpRenderResumen() {
             const a = bpAnalisis();
             let h = '';
-            if (!borr.bloques.length) h = '<p class="bp-vacio">Todavía no hay bloques en el calendario.</p>';
+            const tot = bpTotales();
+            h += `<div class="bp-tot"><div class="bp-tot-main"><small>Total estimado del mes</small><b>${fmtTn0(tot.total)} Tn</b>${Math.abs(tot.total - tot.totalVig) >= 1 ? `<span class="${tot.total >= tot.totalVig ? 'mas' : 'menos'}">${tot.total >= tot.totalVig ? '+' : '−'}${fmtTn0(Math.abs(tot.total - tot.totalVig))} vs. plan vigente</span>` : ''}</div>
+                <div class="bp-tot-fila"><span>Producido real (turnos cerrados)</span><b>${fmtTn0(tot.real)}</b></div>
+                ${a.reprog ? `<div class="bp-tot-fila"><span>Plan reprogramado (turnos futuros)</span><b>${fmtTn0(tot.futuro)}</b></div>` : `<div class="bp-tot-fila"><span>Borrador</span><b>${fmtTn0(tot.borrTn)}</b></div><div class="bp-tot-fila"><span>Plan vigente (resto del mes)</span><b>${fmtTn0(Math.max(0, tot.futuro - tot.borrTn))}</b></div>`}</div>`;
+            if (!borr.bloques.length) h += '<p class="bp-vacio">Todavía no hay bloques en el calendario.</p>';
             else {
-                h += `<div class="bp-res-tot"><b>${fmtDias(a.ocup / 2)}</b> turnos · <b>${borr.bloques.length}</b> bloques · <b>${a.cambios}</b> cambio${a.cambios === 1 ? '' : 's'} de molde</div>`;
+                h += `<div class="bp-res-tot"><b>${fmtDias(a.ocup / 2)}</b> turnos · <b>${borr.bloques.length}</b> bloques · <b>${a.cambios}</b> cambio${a.cambios === 1 ? '' : 's'} de molde${borr.pruebas.length ? ` · <b>${borr.pruebas.length}</b> prueba${borr.pruebas.length > 1 ? 's' : ''}` : ''}</div>`;
                 h += [...a.tipos.entries()].sort((x, y) => y[1].turnos - x[1].turnos).map(([tp, o]) => `<div class="bp-res-fila"><i style="background:${o.c}"></i><span>${escAttr(tp)}</span><b>${fmtDias(o.turnos)} t</b><small>${o.tn ? '≈ ' + fmtTn0(o.tn) + ' Tn' : ''}</small></div>`).join('');
             }
+            const cob = bpCobertura();
+            if (cob.length) {
+                h += `<div class="bp-nec"><h5>📋 Necesidades de Comercial</h5>${cob.map(c => {
+                    const col = c.pct >= 100 ? 'var(--green)' : c.pct >= 70 ? 'var(--orange)' : 'var(--red)';
+                    const dif = c.cubre - c.antes;
+                    return `<div class="bp-nec-f" style="--nc:${col}"><div><span class="tipo-chip" style="background:${getBrickColor(c.n.tipo, 2)}"></span><b>${escAttr(c.n.tipo)}</b>${c.n.limite ? `<small>📅 ${fechaCorta(c.n.limite)}</small>` : ''}<em>${Math.round(c.pct)}%</em></div><div class="nec-bar"><span style="width:${Math.min(100, c.pct).toFixed(1)}%"></span></div><small>${fmtTn0(c.cubre)} / ${fmtTn0(c.n.cantidad)} ${c.u}${Math.abs(dif) >= 1 ? ` · <span class="${dif > 0 ? 'mas' : 'menos'}">${dif > 0 ? '+' : '−'}${fmtTn0(Math.abs(dif))} vs. vigente</span>` : ''}</small></div>`;
+                }).join('')}</div>`;
+            }
             const av = [];
-            if (a.fin) av.push(['err', 'La planificación del mes está finalizada: los cambios se cargan con ✏️ Modificar plan.']);
-            if (a.vencidos) av.push(['err', `${a.vencidos} bloque${a.vencidos > 1 ? 's' : ''} en turnos que ya pasaron o están en curso.`]);
-            if (a.choques) av.push(['err', `${a.choques} turno${a.choques > 1 ? 's' : ''} se superpone${a.choques > 1 ? 'n' : ''} con el plan vigente (borde rojo).`]);
+            if (a.fin && !a.reprog) av.push(['err', 'La planificación del mes está finalizada: pasá a 🔁 Reprogramar para cargar los cambios como modificaciones.']);
+            if (a.fin && a.reprog) av.push(['warn', 'Mes finalizado: los cambios cuentan como desvío del plan inicial.']);
+            if (a.vencidos) av.push(['err', `${a.vencidos} bloque${a.vencidos > 1 ? 's' : ''} o prueba${a.vencidos > 1 ? 's' : ''} en turnos que ya pasaron o están en curso.`]);
+            if (a.choques) av.push(['err', `${a.choques} turno${a.choques > 1 ? 's' : ''} se superpone${a.choques > 1 ? 'n' : ''} con el plan vigente (borde rojo). Usá 🔁 Reprogramar para cambiar lo planificado.`]);
             if (a.malos.length) av.push(['warn', `Moldes no operativos: ${a.malos.join(', ')}`]);
             if (a.calib.length) av.push(['warn', `Moldes en calibración: ${a.calib.join(', ')}`]);
             if (a.huecos) av.push(['info', `${fmtDias(a.huecos)} turnos sin producción entre bloques.`]);
             if (borr.bloques.length && a.libresSinPlan) av.push(['info', `${fmtDias(a.libresSinPlan)} turnos futuros del mes quedan sin planificar.`]);
-            if (borr.bandeja.length) av.push(['info', `${borr.bandeja.length} bloque${borr.bandeja.length > 1 ? 's' : ''} en la bandeja (no se cargan).`]);
+            if (borr.bandeja.length) av.push(['info', `${borr.bandeja.length} elemento${borr.bandeja.length > 1 ? 's' : ''} en la bandeja (no se cargan).`]);
             h += av.map(([c, t]) => `<div class="bp-av ${c}">${escAttr(t)}</div>`).join('');
             document.getElementById('bpResumen').innerHTML = h;
+        }
+
+        function bpRenderEstado() {
+            const el = document.getElementById('bpMsg');
+            const rem = bpRemoto();
+            const sinCompartir = borr.rev && borr.rev !== borr.compartido;
+            let t = '';
+            if (rem && (rem.estado === 'Aprobado' || rem.estado === 'Con observaciones')) {
+                const ico = rem.estado === 'Aprobado' ? '✔' : rem.estado === 'Con observaciones' ? '⚠' : '☁';
+                t = `<span class="bp-est ${rem.estado === 'Aprobado' ? 'ok' : rem.estado === 'Con observaciones' ? 'obs' : ''}" title="${escAttr(rem.comentario || '')}">${ico} Comercial: ${escAttr(rem.estado)}${rem.reviso ? ' · ' + escAttr(rem.reviso) : ''}${rem.comentario ? ' · “' + escAttr(rem.comentario.slice(0, 80)) + (rem.comentario.length > 80 ? '…' : '') + '”' : ''}</span>`;
+            }
+            t += sinCompartir ? '<span class="bp-est pend">Cambios sin compartir · guardado en este navegador</span>' : rem && rem.estado !== 'Publicado' ? '<span class="bp-est">☁ Compartido con Comercial</span>' : '<span class="bp-est">Guardado en este navegador</span>';
+            el.innerHTML = t;
+        }
+
+        async function bpCompartir() {
+            if (bpOcupado) return;
+            if (!borr.bloques.length && !borr.pruebas.length) { toast('El borrador está vacío', 'warn'); return; }
+            bpOcupado = true;
+            const btn = document.getElementById('bpCompBtn');
+            btn.disabled = true;
+            try {
+                if (!borr.rev) bpGuardar();
+                const datos = Object.assign({}, borr, { compartido: borr.rev });
+                const j = await postEditor({ accion: 'borrador', mes: mesClave(), datos: JSON.stringify(datos), autor: 'Producción' });
+                borr.compartido = borr.rev;
+                try { localStorage.setItem(bpClave(), JSON.stringify(borr)); } catch (e) { }
+                if (!moldesExt.borradores) moldesExt.borradores = new Map();
+                moldesExt.borradores.set(mesClave(), { datos, autor: 'Producción', marca: new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }), estado: 'En revisión', comentario: '', reviso: '', marcaRev: '' });
+                toast(`☁ Borrador compartido con Comercial${j.mail && j.mail.enviado ? ' · aviso por mail enviado' : ''}`, 'ok');
+                bpRenderEstado();
+            } catch (err) { toast('❌ ' + err.message, 'err'); }
+            finally { bpOcupado = false; btn.disabled = false; }
         }
 
         function bpPuntoU(x, y) {
             const el = document.elementFromPoint(x, y);
             const hEl = el && el.closest('.bp-h');
             if (hEl) return { u: parseInt(hEl.dataset.u), el: hEl };
+            const td = el && el.closest('.bp-grid td');
+            if (td) { const h0 = td.querySelector('.bp-h'); if (h0) return { u: parseInt(h0.dataset.u) }; }
             if (el && el.closest('#bpBandeja')) return { bandeja: true };
             return null;
         }
         function bpPointerDown(ev) {
             if (ev.button !== undefined && ev.button !== 0) return;
-            const chip = ev.target.closest('.bp-chip');
-            const half = ev.target.closest('.bp-h.blk');
-            if (!chip && !half) return;
             if (ev.target.closest('button')) return;
-            const id = chip ? chip.dataset.tb : half.dataset.b;
+            const chip = ev.target.closest('.bp-chip');
+            const prEl = ev.target.closest('.bp-pr[data-pr]');
+            const half = ev.target.closest('.bp-h');
+            if (bpTool === 'borrar' && half && !chip && !prEl) {
+                const u = parseInt(half.dataset.u);
+                bpDrag = { borrar: true, u0: u, u1: u, activo: true };
+                bpMarcarBorrado();
+                ev.preventDefault();
+                return;
+            }
+            const blk = half && half.classList.contains('blk') ? half : null;
+            if (!chip && !blk && !prEl) return;
+            const id = chip ? chip.dataset.tb : prEl ? prEl.dataset.pr : blk.dataset.b;
             const b = bpBuscar(id);
             if (!b) return;
-            const grab = half ? parseInt(half.dataset.u) - b.ini : 0;
-            bpDrag = { id, grab, x0: ev.clientX, y0: ev.clientY, activo: false, desdeBandeja: !!chip, pid: ev.pointerId };
+            const grab = blk ? parseInt(blk.dataset.u) - b.ini : 0;
+            bpDrag = { id, grab, x0: ev.clientX, y0: ev.clientY, activo: false, desdeBandeja: !!chip, prueba: b.kind === 'prueba' };
             ev.preventDefault();
+        }
+        function bpMarcarBorrado() {
+            document.querySelectorAll('.bp-h.drop-mal').forEach(e => e.classList.remove('drop-mal'));
+            if (!bpDrag || !bpDrag.borrar) return;
+            const a = Math.min(bpDrag.u0, bpDrag.u1), z = Math.max(bpDrag.u0, bpDrag.u1);
+            for (let u = a; u <= z; u++) { const e = document.querySelector(`.bp-h[data-u="${u}"]`); if (e) e.classList.add('drop-mal'); }
         }
         function bpPointerMove(ev) {
             if (!bpDrag) return;
             const d = bpDrag;
+            if (d.borrar) {
+                const pt = bpPuntoU(ev.clientX, ev.clientY);
+                if (pt && typeof pt.u === 'number' && pt.u !== d.u1) { d.u1 = pt.u; bpMarcarBorrado(); }
+                return;
+            }
             if (!d.activo) {
                 if (Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) < 5) return;
                 d.activo = true;
                 const b = bpBuscar(d.id), p = bpProd(b.molde), c = getBrickColor(p.baseName, p.number);
                 const f = document.getElementById('bpFantasma');
-                f.innerHTML = `<b>${escAttr(b.molde)}</b><small>${bpLen(b.len)}</small>`;
+                f.innerHTML = `<b>${d.prueba ? '🔬 ' : ''}${escAttr(b.molde)}</b><small>${d.prueba ? 'Prueba · 1 turno' : bpLen(b.len)}</small>`;
                 f.style.setProperty('--c', c);
                 f.style.color = pickTextColor(c);
                 f.hidden = false;
@@ -5769,10 +6087,11 @@
             d.destino = null;
             if (pt && typeof pt.u === 'number') {
                 const b = bpBuscar(d.id);
-                const ini = Math.max(0, pt.u - d.grab);
                 const U = bpUTot(), libre = bpLibre();
-                const mal = ini < libre || ini + b.len > U;
-                for (let u = ini; u < Math.min(U, ini + b.len); u++) { const e = document.querySelector(`.bp-h[data-u="${u}"]`); if (e) e.classList.add(mal ? 'drop-mal' : 'drop'); }
+                const ini = d.prueba ? pt.u - (pt.u % 2) : Math.max(0, pt.u - d.grab);
+                const len = d.prueba ? 2 : b.len;
+                const mal = ini < libre || ini + len > U;
+                for (let u = ini; u < Math.min(U, ini + len); u++) { const e = document.querySelector(`.bp-h[data-u="${u}"]`); if (e) e.classList.add(mal ? 'drop-mal' : 'drop'); }
                 d.destino = ini;
             } else if (pt && pt.bandeja) d.destino = 'bandeja';
             const wrap = document.getElementById('bpGridWrap');
@@ -5783,6 +6102,7 @@
             if (!bpDrag) return;
             const d = bpDrag;
             bpCancelarDrag();
+            if (d.borrar) { bpBorrarRango(d.u0, d.u1); return; }
             if (!d.activo) { bpSelId = d.id; bpRender(); return; }
             if (d.destino === 'bandeja') { if (!d.desdeBandeja) bpABandeja(d.id); return; }
             if (typeof d.destino !== 'number') return;
@@ -5807,13 +6127,17 @@
         document.addEventListener('keydown', ev => {
             if (!document.getElementById('borrModal').classList.contains('open')) return;
             if (ev.key === 'Escape' && bpDrag) { bpCancelarDrag(); return; }
-            if ((ev.key === 'Delete' || ev.key === 'Backspace') && bpSelId && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { ev.preventDefault(); bpEliminar(bpSelId); }
-            if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { ev.preventDefault(); bpDeshacer(); }
+            if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+            if ((ev.key === 'Delete' || ev.key === 'Backspace') && bpSelId) { ev.preventDefault(); bpEliminar(bpSelId); }
+            if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); bpDeshacer(); }
+            if (ev.key.toLowerCase() === 'b' && !ev.ctrlKey && !ev.metaKey) bpSetTool(bpTool === 'borrar' ? 'mover' : 'borrar');
         });
 
-        function bpFilas() {
+        function bpFilas() { return (bpReprog() ? [] : bpFilasProd()).concat(bpFilasPruebas()); }
+        function bpFilasPruebas() { return borr.pruebas.slice().sort((a, b) => a.u - b.u).map(p => { const a = bpTurnoU(p.u); return { molde: p.molde, tarea: 'Prueba', fi: a.ds, ti: a.t, ff: a.ds, tf: a.t, horas: HORAS_TURNO }; }); }
+        function bpFilasProd() {
             const filas = [];
-            const fila = (b, u0, u1, horas) => { const a = bpTurnoU(u0), z = bpTurnoU(u1); return { molde: b.molde, fi: a.ds, ti: a.t, ff: z.ds, tf: z.t, horas }; };
+            const fila = (b, u0, u1, horas) => { const a = bpTurnoU(u0), z = bpTurnoU(u1); return { molde: b.molde, tarea: 'Producción', fi: a.ds, ti: a.t, ff: z.ds, tf: z.t, horas }; };
             borr.bloques.slice().sort((a, b) => a.ini - b.ini).forEach(b => {
                 const e = b.ini + b.len;
                 let u = b.ini;
@@ -5824,77 +6148,181 @@
             });
             return filas;
         }
+        function bpMods() {
+            if (!bpReprog()) return [];
+            const U = bpUTot(), libre = bpLibre();
+            const porU = new Array(U).fill(null);
+            borr.bloques.forEach(b => { for (let u = b.ini; u < b.ini + b.len && u < U; u++) porU[u] = b.molde; });
+            const mods = [];
+            let act = null;
+            for (let u = libre; u <= U; u++) {
+                let cambia = false, did = null, v = null;
+                if (u < U) {
+                    v = bpVig(u);
+                    const vid = v ? v.moldeCompleto + '|' + (v.variante || '') : null;
+                    did = porU[u] ? bpIdMolde(porU[u]) : null;
+                    cambia = vid !== did;
+                }
+                if (act && (!cambia || did !== act.did)) { mods.push(act); act = null; }
+                if (cambia && !act) act = { did, molde: porU[u], a: u, b: u + 1, vig: [] };
+                else if (cambia) act.b = u + 1;
+                if (cambia) { const nom = v ? bpMoldeDe(v) : 'sin producción'; if (!act.vig.includes(nom)) act.vig.push(nom); }
+            }
+            return mods.map(m => {
+                const a = bpTurnoU(m.a), z = bpTurnoU(m.b - 1);
+                const tipo = !m.molde ? 'Quitar producción' : m.vig.every(x => x === 'sin producción') ? 'Agregar producción' : 'Cambio de molde';
+                return { tipo, molde: m.molde || '', fi: a.ds, ti: a.t, hi: a.h ? bpMedia(a.t) : '', ff: z.ds, tf: z.t, hf: z.h ? '' : bpMedia(z.t), anterior: m.vig.join(' · '), turnos: (m.b - m.a) / 2 };
+            });
+        }
         function bpDatosVista() {
             const base = bpBase();
             const fDma = ds => { const p = ds.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; };
-            const rows = bpFilas().map(f => ({ 'LADRILLO': f.molde, 'TAREA': 'Producción', 'FECHA INICIO': fDma(f.fi), 'TURNO INICIO': f.ti, 'FECHA FIN': fDma(f.ff), 'TURNO FIN': f.tf, 'HORAS TURNO': f.horas < HORAS_TURNO ? String(f.horas) : '' }));
-            const nuevo = processData(rows);
             const out = Object.assign({}, base);
-            Object.keys(nuevo).forEach(k => { out[k] = (base[k] || []).filter(x => x.tarea !== 'Producción').concat(nuevo[k]); });
+            const libre = bpLibre(), U = bpUTot();
+            const aFila = f => ({ 'LADRILLO': f.molde, 'TAREA': f.tarea, 'FECHA INICIO': fDma(f.fi), 'TURNO INICIO': f.ti, 'FECHA FIN': fDma(f.ff), 'TURNO FIN': f.tf, 'HORAS TURNO': f.horas < HORAS_TURNO ? String(f.horas) : '' });
+            if (bpReprog()) {
+                for (let u = libre; u < U; u += 2) { const k = bpKeyU(u); if (out[k]) out[k] = out[k].filter(x => x.tarea !== 'Producción'); }
+                const nuevo = processData(bpFilasProd().concat(bpFilasPruebas()).map(aFila));
+                Object.keys(nuevo).forEach(k => { out[k] = (out[k] || []).concat(nuevo[k]); });
+                return out;
+            }
+            const rows = bpFilas().map(f => ({ 'LADRILLO': f.molde, 'TAREA': f.tarea, 'FECHA INICIO': fDma(f.fi), 'TURNO INICIO': f.ti, 'FECHA FIN': fDma(f.ff), 'TURNO FIN': f.tf, 'HORAS TURNO': f.horas < HORAS_TURNO ? String(f.horas) : '' }));
+            const nuevo = processData(rows);
+            Object.keys(nuevo).forEach(k => {
+                const conProd = nuevo[k].some(x => x.tarea === 'Producción');
+                out[k] = (base[k] || []).filter(x => !conProd || x.tarea !== 'Producción').concat(nuevo[k]);
+            });
             return out;
         }
         function bpVistaPrevia() {
-            if (!borr.bloques.length) { toast('Colocá al menos un bloque en el calendario', 'warn'); return; }
+            if (!borr.bloques.length && !borr.pruebas.length) { toast('Colocá al menos un bloque en el calendario', 'warn'); return; }
             borrPreview = true;
             cerrarBorrador();
             if (currentView !== 'plan') setView('plan'); else renderGantt();
             window.scrollTo({ top: document.getElementById('bpBanner').getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' });
         }
-        function bpSalirVista() { borrPreview = false; renderGantt(); }
+        function bpSalirVista() { borrPreview = false; if (bpSoloLectura) { bpSoloLectura = false; borr = null; } renderGantt(); }
+        function bpVerCompartido() {
+            const rem = bpRemoto();
+            const d = rem && bpNormal(JSON.parse(JSON.stringify(rem.datos || null)));
+            if (!d) { toast('No hay un borrador compartido para este mes', 'warn'); return; }
+            borr = d; borr.mes = mesClave();
+            bpSoloLectura = true; borrPreview = true;
+            if (currentView !== 'plan') setView('plan'); else renderGantt();
+            window.scrollTo({ top: document.getElementById('bpBanner').getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' });
+        }
         function bpBanner() {
             const el = document.getElementById('bpBanner');
             if (!el) return;
-            const on = borrPreview && currentView === 'plan' && borr && borr.mes === mesClave() && !printState;
+            const rem = bpRemoto();
+            const activo = rem && rem.estado && rem.estado !== 'Publicado' && rem.datos;
+            const on = currentView === 'plan' && !printState && ((borrPreview && borr && borr.mes === mesClave()) || (modo === 'comercial' && activo));
             el.hidden = !on;
             if (!on) return;
+            if (!borrPreview) {
+                el.className = 'bp-banner aviso';
+                el.innerHTML = `<div><b>🧩 Producción compartió un borrador de planificación</b><small>${escAttr(rem.marca || '')} · ${escAttr(rem.estado)}${rem.comentario ? ' · “' + escAttr(rem.comentario) + '”' : ''}</small></div><button class="prim" onclick="bpVerCompartido()">👁 Ver y revisar</button>`;
+                return;
+            }
+            el.className = 'bp-banner';
             const a = bpAnalisis();
-            el.innerHTML = `<div><b>👁 Vista previa del borrador</b><small>No está publicado · ${fmtDias(a.ocup / 2)} turnos en ${borr.bloques.length} bloques${a.choques ? ` · ⚠ ${a.choques} turnos se superponen con el plan vigente` : ''}</small></div><button onclick="abrirBorrador()">✏️ Seguir editando</button><button class="prim" onclick="abrirBorrador(); bpConfirmarGenerar()">✅ Generar planificación</button><button onclick="bpSalirVista()">✕ Salir</button>`;
+            const tot = bpTotales();
+            const dif = tot.total - tot.totalVig;
+            const info = `${a.reprog ? 'Reprogramación' : 'Plan nuevo'} · ${fmtDias(a.ocup / 2)} turnos en ${borr.bloques.length} bloque${borr.bloques.length === 1 ? '' : 's'}${borr.pruebas.length ? ` · ${borr.pruebas.length} prueba${borr.pruebas.length === 1 ? '' : 's'}` : ''} · total del mes ≈ ${fmtTn0(tot.total)} Tn${Math.abs(dif) >= 1 ? ` (${dif > 0 ? '+' : '−'}${fmtTn0(Math.abs(dif))} vs. vigente)` : ''}${a.choques ? ` · ⚠ ${a.choques} turnos se superponen con el plan vigente` : ''}`;
+            if (bpSoloLectura) {
+                const est = rem ? rem.estado : '';
+                el.innerHTML = `<div><b>👁 Borrador de Producción ${est ? `<span class="bp-est-chip">${escAttr(est)}</span>` : ''}</b><small>No está publicado · ${info}</small></div>${modo === 'comercial' ? `<input type="text" id="bpRevCom" maxlength="1000" placeholder="Comentario para Producción (opcional)" value="${escAttr(rem && rem.estado === 'Con observaciones' ? rem.comentario || '' : '')}"><button class="ok" onclick="bpRevisar('Aprobado')">✔ Aprobar</button><button class="obs" onclick="bpRevisar('Con observaciones')">⚠ Observaciones</button>` : ''}<button onclick="bpSalirVista()">✕ Salir</button>`;
+                return;
+            }
+            el.innerHTML = `<div><b>👁 Vista previa del borrador</b><small>No está publicado · ${info}</small></div><button onclick="abrirBorrador()">✏️ Seguir editando</button><button class="prim" onclick="abrirBorrador(); bpConfirmarGenerar()">${a.reprog ? '✅ Generar modificaciones' : '✅ Generar planificación'}</button><button onclick="bpSalirVista()">✕ Salir</button>`;
+        }
+        async function bpRevisar(estado) {
+            if (modo !== 'comercial' || bpOcupado) return;
+            const com = (document.getElementById('bpRevCom') || {}).value || '';
+            if (estado === 'Con observaciones' && !com.trim()) { toast('Escribí la observación para Producción', 'warn'); document.getElementById('bpRevCom').focus(); return; }
+            bpOcupado = true;
+            try {
+                const j = await postEditor({ accion: 'revisionBorrador', mes: mesClave(), estado, comentario: com.trim(), autor: 'Comercial' });
+                const rem = bpRemoto();
+                if (rem) Object.assign(rem, { estado, comentario: com.trim(), reviso: 'Comercial', marcaRev: new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) });
+                toast(`${estado === 'Aprobado' ? '✔ Borrador aprobado' : '⚠ Observaciones enviadas'}${j.mail && j.mail.enviado ? ' · Producción recibió el aviso' : ''}`, 'ok');
+                bpSalirVista();
+            } catch (err) { toast('❌ ' + err.message, 'err'); }
+            finally { bpOcupado = false; }
         }
 
         function bpCerrarConf() { const c = document.getElementById('bpConf'); if (c) c.hidden = true; }
         function bpConfirmarGenerar() {
             if (bpOcupado) return;
             const a = bpAnalisis();
+            const reprog = a.reprog;
             const errores = [];
-            if (!borr.bloques.length) errores.push('No hay bloques en el calendario.');
-            if (a.fin) errores.push('La planificación del mes está finalizada: usá ✏️ Modificar plan.');
-            if (a.vencidos) errores.push(`${a.vencidos} bloque(s) en turnos que ya pasaron o están en curso: movelos o eliminalos.`);
-            if (a.choques) errores.push(`${a.choques} turno(s) se superponen con el plan vigente. Mové esos bloques a turnos libres; para cambiar lo ya planificado usá ✏️ Modificar plan.`);
             const filas = bpFilas();
+            const mods = bpMods();
+            if (!filas.length && !mods.length) errores.push(reprog ? 'No hay cambios respecto del plan vigente.' : 'No hay bloques en el calendario.');
+            if (a.fin && !reprog) errores.push('La planificación del mes está finalizada: pasá a 🔁 Reprogramar para cargar los cambios como modificaciones.');
+            if (a.vencidos) errores.push(`${a.vencidos} bloque(s) o prueba(s) en turnos que ya pasaron o están en curso: movelos o eliminalos.`);
+            if (a.choques) errores.push(`${a.choques} turno(s) se superponen con el plan vigente. Movelos a turnos libres o usá 🔁 Reprogramar.`);
             const c = document.getElementById('bpConf');
-            const tnTot = [...a.tipos.values()].reduce((s, o) => s + o.tn, 0);
+            const tot = bpTotales();
             const avisos = [];
             if (a.malos.length) avisos.push(`Moldes no operativos: ${a.malos.join(', ')}`);
             if (a.calib.length) avisos.push(`Moldes en calibración: ${a.calib.join(', ')}`);
-            if (borr.bandeja.length) avisos.push(`${borr.bandeja.length} bloque(s) de la bandeja no se cargan.`);
-            c.innerHTML = errores.length
-                ? `<h4>No se puede generar todavía</h4>${errores.map(e => `<div class="bp-av err">${escAttr(e)}</div>`).join('')}<div class="bp-conf-acc"><button onclick="bpCerrarConf()">Entendido</button></div>`
-                : `<h4>✅ Generar planificación de ${escAttr(document.getElementById('bpMes').textContent)}</h4><p>Se van a cargar <b>${filas.length}</b> registro${filas.length > 1 ? 's' : ''} de producción (${fmtDias(a.ocup / 2)} turnos${tnTot ? ` · ≈ ${fmtTn0(tnTot)} Tn` : ''}), igual que desde Planificar.</p>${avisos.map(e => `<div class="bp-av warn">${escAttr(e)}</div>`).join('')}<div class="bp-conf-lista">${filas.map(f => `<div><b>${escAttr(f.molde)}</b><span>${fechaCorta(f.fi)} ${f.ti} → ${fechaCorta(f.ff)} ${f.tf}${f.horas < HORAS_TURNO ? ` · ${f.horas} h/turno` : ''}</span></div>`).join('')}</div><div class="bp-conf-acc"><button onclick="bpCerrarConf()">Cancelar</button><button class="prim" id="bpGenBtn" onclick="bpGenerar()">Generar ${filas.length} registro${filas.length > 1 ? 's' : ''}</button></div><div class="jf-msg" id="bpGenMsg"></div>`;
+            if (borr.bandeja.length) avisos.push(`${borr.bandeja.length} elemento(s) de la bandeja no se cargan.`);
+            const rem = bpRemoto();
+            if (rem && rem.estado === 'Con observaciones') avisos.push(`Comercial dejó observaciones: “${rem.comentario}”`);
+            if (rem && rem.estado === 'En revisión') avisos.push('Comercial todavía no revisó el borrador compartido.');
+            if (errores.length) {
+                c.innerHTML = `<h4>No se puede generar todavía</h4>${errores.map(e => `<div class="bp-av err">${escAttr(e)}</div>`).join('')}<div class="bp-conf-acc"><button onclick="bpCerrarConf()">Entendido</button></div>`;
+                c.hidden = false;
+                return;
+            }
+            const icoM = { 'Cambio de molde': '🔁', 'Agregar producción': '➕', 'Quitar producción': '➖' };
+            const n = mods.length + filas.length;
+            const lista = mods.map(m => `<div><b>${icoM[m.tipo]} ${escAttr(m.tipo === 'Quitar producción' ? 'Quitar' : m.molde)}</b><span>${fechaCorta(m.fi)} ${m.ti}${m.hi ? ' ' + m.hi : ''} → ${fechaCorta(m.ff)} ${m.tf}${m.hf ? ' ' + m.hf : ''} · antes: ${escAttr(m.anterior)}</span></div>`).join('') + filas.map(f => `<div><b>${f.tarea === 'Prueba' ? '🔬 ' : ''}${escAttr(f.molde)}</b><span>${fechaCorta(f.fi)} ${f.ti}${f.tarea === 'Prueba' ? ' · prueba' : ` → ${fechaCorta(f.ff)} ${f.tf}`}${f.horas < HORAS_TURNO ? ` · ${f.horas} h/turno` : ''}</span></div>`).join('');
+            const causa = mods.length ? `<div class="bp-causa"><label>Sector responsable<select id="bpSector"><option value="">Seleccionar sector…</option>${opcionesCat('sectores', '').map(s => `<option>${escAttr(s)}</option>`).join('')}</select></label><label>Motivo<select id="bpMotivo"><option value="">Seleccionar motivo…</option>${opcionesCat('motivos', '').map(s => `<option>${escAttr(s)}</option>`).join('')}</select></label><label class="ancho">Observación (opcional)<input type="text" id="bpObs" maxlength="1500" placeholder="Se registra en cada modificación"></label></div>` : '';
+            c.innerHTML = `<h4>✅ ${reprog ? 'Generar modificaciones' : 'Generar planificación'} · ${escAttr(document.getElementById('bpMes').textContent)}</h4><p>Se van a cargar <b>${n}</b> registro${n > 1 ? 's' : ''}${mods.length ? ` (${mods.length} modificaci${mods.length > 1 ? 'ones' : 'ón'} del plan${filas.length ? ` y ${filas.length} prueba${filas.length > 1 ? 's' : ''}` : ''})` : ''}. Total estimado del mes ≈ <b>${fmtTn0(tot.total)} Tn</b>${Math.abs(tot.total - tot.totalVig) >= 1 ? ` (${tot.total > tot.totalVig ? '+' : '−'}${fmtTn0(Math.abs(tot.total - tot.totalVig))} vs. vigente)` : ''}.</p>${avisos.map(e => `<div class="bp-av warn">${escAttr(e)}</div>`).join('')}${causa}<div class="bp-conf-lista">${lista}</div><div class="bp-conf-acc"><button onclick="bpCerrarConf()">Cancelar</button><button class="prim" id="bpGenBtn" onclick="bpGenerar()">Generar ${n} registro${n > 1 ? 's' : ''}</button></div><div class="jf-msg" id="bpGenMsg"></div>`;
             c.hidden = false;
         }
         async function bpGenerar() {
             if (bpOcupado) return;
-            const filas = bpFilas();
+            const filas = bpFilas(), mods = bpMods();
             const btn = document.getElementById('bpGenBtn'), msg = document.getElementById('bpGenMsg');
+            let sector = '', motivo = '', obs = '';
+            if (mods.length) {
+                sector = document.getElementById('bpSector').value; motivo = document.getElementById('bpMotivo').value; obs = document.getElementById('bpObs').value.trim();
+                if (!sector || !motivo) { msg.textContent = 'Elegí sector y motivo de las modificaciones.'; msg.className = 'jf-msg err'; return; }
+            }
             bpOcupado = true; btn.disabled = true;
             let ok = 0, dup = 0;
+            const total = mods.length + filas.length;
             try {
+                for (let i = 0; i < mods.length; i++) {
+                    const m = mods[i];
+                    msg.textContent = `Cargando ${ok + dup + 1} de ${total}: ${m.tipo} ${fechaCorta(m.fi)} ${m.ti}…`; msg.className = 'jf-msg';
+                    await postEditor({ accion: 'modificacion', tipo: m.tipo, molde: m.molde, anterior: m.anterior, sector, motivo, horas: m.tipo === 'Quitar producción' ? '' : String(HORAS_TURNO), fechaDesde: m.fi, turnoDesde: m.ti, fechaHasta: m.ff, turnoHasta: m.tf, horaDesde: m.hi, horaHasta: m.hf, turnos: String(m.turnos), justificacion: obs ? obs + ' (borrador)' : 'Reprogramación desde el borrador', excluirObjetivo: 'No' });
+                    ok++;
+                    mods.splice(i, 1); i--;
+                }
                 for (let i = 0; i < filas.length; i++) {
                     const f = filas[i];
-                    msg.textContent = `Cargando ${i + 1} de ${filas.length}: ${f.molde} ${fechaCorta(f.fi)} ${f.ti} → ${fechaCorta(f.ff)} ${f.tf}…`; msg.className = 'jf-msg';
-                    const r = await fetch(URL_SCRIPT, { method: 'POST', body: new URLSearchParams({ password: modoPwd, molde: f.molde, tarea: 'Producción', fechaInicio: f.fi, turnoInicio: f.ti, fechaFin: f.ff, turnoFin: f.tf, horas: String(f.horas) }) });
+                    msg.textContent = `Cargando ${ok + dup + 1} de ${total}: ${f.molde} ${fechaCorta(f.fi)} ${f.ti}…`; msg.className = 'jf-msg';
+                    const r = await fetch(URL_SCRIPT, { method: 'POST', body: new URLSearchParams({ password: modoPwd, molde: f.molde, tarea: f.tarea, fechaInicio: f.fi, turnoInicio: f.ti, fechaFin: f.ff, turnoFin: f.tf, horas: String(f.horas) }) });
                     const j = await r.json();
                     if (j.result === 'duplicate') { dup++; continue; }
-                    if (j.result !== 'success') throw new Error(`${j.message || 'No se pudo cargar'} (registro ${i + 1}: ${f.molde} ${fechaCorta(f.fi)} ${f.ti})`);
+                    if (j.result !== 'success') throw new Error(`${j.message || 'No se pudo cargar'} (${f.molde} ${fechaCorta(f.fi)} ${f.ti})`);
                     ok++;
                 }
                 try { localStorage.setItem('borrador_publicado_' + mesClave(), JSON.stringify(borr)); localStorage.removeItem(bpClave()); } catch (e) { }
-                msg.textContent = `✅ Planificación generada: ${ok} registro${ok === 1 ? '' : 's'}${dup ? ` (${dup} ya existían)` : ''}`; msg.className = 'jf-msg ok';
+                try { await postEditor({ accion: 'borrador', mes: mesClave(), publicado: 'Sí', autor: 'Producción' }); } catch (e) { }
+                if (moldesExt.borradores) moldesExt.borradores.delete(mesClave());
+                msg.textContent = `✅ Listo: ${ok} registro${ok === 1 ? '' : 's'}${dup ? ` (${dup} ya existían)` : ''}`; msg.className = 'jf-msg ok';
                 borr = null; borrPreview = false; bpHist = [];
-                setTimeout(() => { cerrarBorrador(); bpCerrarConf(); if (currentView !== 'plan') setView('plan'); loadData(true); toast('✅ Planificación generada desde el borrador', 'ok'); }, 900);
+                setTimeout(() => { cerrarBorrador(); bpCerrarConf(); if (currentView !== 'plan') setView('plan'); loadData(true); toast('✅ Planificación actualizada desde el borrador', 'ok'); }, 900);
             } catch (err) {
-                msg.textContent = `❌ ${err.message}. Se cargaron ${ok} de ${filas.length}; podés reintentar: los ya cargados no se duplican.`; msg.className = 'jf-msg err';
+                msg.textContent = `❌ ${err.message}. Se cargaron ${ok} de ${total}. ${mods.length ? 'Las modificaciones que faltan quedan en el borrador: revisá y volvé a generar.' : 'Podés reintentar: los ya cargados no se duplican.'}`; msg.className = 'jf-msg err';
                 btn.disabled = false;
+                if (ok) loadData(true);
             } finally { bpOcupado = false; }
         }
 
@@ -6658,7 +7086,8 @@
         }
 
         function palletsPlanTipo(tipo, desde, hasta) {
-            return conPlan(planUltimo || planData, () => palletsPlanTipoBase(tipo, desde, hasta));
+            const prev = borrPreview && borr && borr.mes === mesClave();
+            return conPlan(prev ? bpDatosVista() : (planUltimo || planData), () => palletsPlanTipoBase(tipo, desde, hasta));
         }
 
         function palletsPlanTipoBase(tipo, desde, hasta) {
