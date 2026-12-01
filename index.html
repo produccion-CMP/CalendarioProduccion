@@ -2647,6 +2647,11 @@
                 const res = resolverMolde(`${String(e.molde).trim()} (${num})`);
                 if (res.ok) ext.estados.set(res.molde, e);
             });
+            (j.catalogoMoldes || []).forEach(r => {
+                const m = String(r['Molde'] || '').trim();
+                if (!m || !r['Estado'] || ext.estados.has(m)) return;
+                ext.estados.set(m, { molde: r['Lad'], numero: r['N°'], estado: r['Estado'], observaciones: r['Observaciones'] || '', fecha: r['Fecha actualización'] || '' });
+            });
             (j.produccion || []).forEach(p => {
                 const res = resolverMolde(p.molde);
                 const k = key(p.fecha, p.turno);
@@ -2701,7 +2706,7 @@
             if (!forzar && moldesExt.rango === rango && moldesExt.cargado) return false;
             try {
                 const { j } = await fetchExt(year, month);
-                moldesExt = procesarExt(j, rango);
+                usarCatalogoServidor(j); moldesExt = procesarExt(j, rango);
                 return true;
             } catch (err) {
                 console.warn('Datos externos no disponibles:', err);
@@ -2725,9 +2730,22 @@
         }
 
         let cargaInicial = true;
-        let cargaSeq = 0, cargando = false;
+        let cargaSeq = 0, cargando = false, catalogoServidor = null, ultimosCSV = null;
+        function filasCatalogoServidor(lista) {
+            return (lista || []).filter(r => r && r['Molde']).map(r => ({ 'LAD': r['Lad'] || '', 'N°': r['N°'] || '', 'MOLDE': r['Molde'], 'FAMILIA': r['Familia'] || '', 'ESTADO': r['Estado'] || '' }));
+        }
+        function usarCatalogoServidor(j) {
+            const filas = filasCatalogoServidor(j && j.catalogoMoldes);
+            if (!filas.length) return false;
+            const firma = filas.map(r => r['MOLDE'] + '|' + r['FAMILIA']).join(',');
+            if (catalogoServidor && catalogoServidor.firma === firma) return false;
+            catalogoServidor = { filas, firma };
+            if (ultimosCSV) aplicarCSV(ultimosCSV.plan, ultimosCSV.real, ultimosCSV.moldes);
+            return true;
+        }
         function aplicarCSV(planT, realT, moldT) {
-            construirCatalogo(moldT ? parseCSV(moldT) : []);
+            ultimosCSV = { plan: planT, real: realT, moldes: moldT };
+            construirCatalogo(catalogoServidor ? catalogoServidor.filas : (moldT ? parseCSV(moldT) : []));
             const planRows = parseCSV(planT);
             planFilas = planRows;
             planBase = processData(planRows); realData = processData(parseCSV(realT));
@@ -2760,7 +2778,7 @@
             if (pantalla && cCsv && cCsv.plan && cCsv.real && ((cExt && cExt.j) || (moldesExt.rango === rango && moldesExt.cargado))) {
                 try {
                     aplicarCSV(cCsv.plan, cCsv.real, cCsv.moldes);
-                    if (!(moldesExt.rango === rango && moldesExt.cargado)) moldesExt = cExt && cExt.j ? procesarExt(cExt.j, rango) : extVacio(rango);
+                    if (!(moldesExt.rango === rango && moldesExt.cargado)) moldesExt = cExt && cExt.j ? (usarCatalogoServidor(cExt.j), procesarExt(cExt.j, rango)) : extVacio(rango);
                     reaplicarPlan();
                     renderSeguro();
                     mostrado = true;
@@ -2801,9 +2819,9 @@
                 if (!csvViejo) guardarCacheLocal('csv', { plan: planR, real: realR, moldes: moldR || (cCsv && cCsv.moldes) || '' });
                 const aplicarExt = ext => {
                     if (!vigente()) return;
-                    if (ext && ext !== 'cache' && !ext.error) moldesExt = procesarExt(ext.j, rango);
+                    if (ext && ext !== 'cache' && !ext.error) { usarCatalogoServidor(ext.j); moldesExt = procesarExt(ext.j, rango); }
                     else if (ext && ext.error) {
-                        if (!(moldesExt.rango === rango && moldesExt.cargado)) moldesExt = cExt && cExt.j ? procesarExt(cExt.j, rango) : extVacio(rango);
+                        if (!(moldesExt.rango === rango && moldesExt.cargado)) moldesExt = cExt && cExt.j ? (usarCatalogoServidor(cExt.j), procesarExt(cExt.j, rango)) : extVacio(rango);
                         if (!silencioso || !cExt) avisoExt(ext.error, !!(cExt && cExt.j));
                     }
                     reaplicarPlan();
@@ -2814,7 +2832,7 @@
                 const ext = await Promise.race([extP, esperar(mostrado ? 1 : 15000).then(() => 'pendiente')]);
                 if (!vigente()) return;
                 if (ext === 'pendiente') {
-                    if (!(moldesExt.rango === rango)) moldesExt = cExt && cExt.j ? procesarExt(cExt.j, rango) : extVacio(rango);
+                    if (!(moldesExt.rango === rango)) moldesExt = cExt && cExt.j ? (usarCatalogoServidor(cExt.j), procesarExt(cExt.j, rango)) : extVacio(rango);
                     reaplicarPlan();
                     renderSeguro();
                     barra.classList.add('on');

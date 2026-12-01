@@ -53,6 +53,12 @@
         button.option-btn img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)); transition: transform 0.25s; }
         button.option-btn:hover:not(:disabled) img { transform: scale(1.1) rotate(-4deg); }
         button.option-btn.text-only { flex-direction: row; font-size: 1.1rem; padding: 20px; }
+        button.option-btn.con-estado { flex-direction: column; gap: 8px; }
+        button.option-btn.no-op { opacity: 0.6; border-style: dashed; }
+        .est-molde { font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(142,142,147,0.2); color: var(--text-muted); }
+        .est-molde.ok { background: rgba(48,209,88,0.18); color: #30d158; }
+        .est-molde.amber { background: rgba(255,159,10,0.18); color: #ff9f0a; }
+        .est-molde.red { background: rgba(255,69,58,0.18); color: #ff453a; }
 
         button.turno-btn { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 14px; text-align: left; padding: 14px 16px; }
         .turno-btn .tb-ico { grid-row: span 2; font-size: 1.6rem; }
@@ -464,12 +470,23 @@
         window.onload = async () => {
             const pStats = cargarEstadisticas();
             const pPlan = cargarPlan();
+            let okServ = false;
             try {
-                const res = await fetch(CSV_MOLDES);
-                const csv = await res.text();
-                Papa.parse(csv, { header: true, skipEmptyLines: true, complete: results => { procesarDB(results.data); avanzar('step-auth', false); } });
-            } catch (e) {
-                document.getElementById('step-loading').innerHTML = '<h3 style="color:#ff453a;">Error crítico de conexión a la base de datos de moldes.</h3>';
+                const ctrl = new AbortController();
+                const tm = setTimeout(() => ctrl.abort(), 12000);
+                const r = await fetch(`${URL_SCRIPT}?accion=catalogoMoldes`, { signal: ctrl.signal });
+                clearTimeout(tm);
+                const j = await r.json();
+                if (j && j.result === 'success' && Array.isArray(j.moldes) && j.moldes.length) { procesarDB(j.moldes); okServ = true; avanzar('step-auth', false); }
+            } catch (e) { }
+            if (!okServ) {
+                try {
+                    const res = await fetch(CSV_MOLDES);
+                    const csv = await res.text();
+                    Papa.parse(csv, { header: true, skipEmptyLines: true, complete: results => { procesarDB(results.data); avanzar('step-auth', false); } });
+                } catch (e) {
+                    document.getElementById('step-loading').innerHTML = '<h3 style="color:#ff453a;">Error crítico de conexión a la base de datos de moldes.</h3>';
+                }
             }
             await pStats;
             await pPlan;
@@ -491,6 +508,14 @@
             renderNecesidadesAdmin();
         }
 
+        const estadosDB = {};
+        function nivelEstado(est) { const n = String(est || '').toLowerCase(); return !n ? '' : n.startsWith('operativo') ? 'ok' : n.includes('calibr') ? 'amber' : 'red'; }
+        function chipEstado(molde) {
+            const e = estadosDB[molde];
+            if (!e) return '';
+            const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            return `<span class="est-molde ${nivelEstado(e.estado)}" title="${esc((e.obs || '') + (e.fecha ? ' · ' + e.fecha : ''))}">${esc(e.estado)}</span>`;
+        }
         function procesarDB(data) {
             data.forEach(row => {
                 const fam = row['Familia']?.trim();
@@ -498,6 +523,8 @@
                 const num = row['N°']?.trim();
                 const molde = row['Molde']?.trim();
                 if (!fam || !lad || !num || !molde) return;
+                const est = String(row['Estado'] || '').trim();
+                if (est) estadosDB[molde] = { estado: est, obs: String(row['Observaciones'] || '').trim(), fecha: String(row['Fecha actualización'] || '').trim() };
                 if (!db[fam]) db[fam] = {};
                 if (!db[fam][lad]) db[fam][lad] = {};
                 db[fam][lad][num] = molde;
@@ -728,7 +755,12 @@
         function renderNums(nums) {
             const cont = document.getElementById('num-container');
             cont.innerHTML = '';
-            nums.forEach(num => { cont.innerHTML += `<button class="option-btn text-only" onclick="selectNum('${num}', false)">Molde N° ${num}</button>`; });
+            const rank = { ok: 0, amber: 1, '': 2, red: 3 };
+            nums.slice().sort((a, b) => rank[nivelEstado((estadosDB[db[state.familia][state.lad][a]] || {}).estado)] - rank[nivelEstado((estadosDB[db[state.familia][state.lad][b]] || {}).estado)] || a.localeCompare(b, 'es', { numeric: true })).forEach(num => {
+                const m = db[state.familia][state.lad][num];
+                const nv = nivelEstado((estadosDB[m] || {}).estado);
+                cont.innerHTML += `<button class="option-btn text-only con-estado${nv === 'red' ? ' no-op' : ''}" onclick="selectNum('${num}', false)"><span>Molde N° ${num}</span>${chipEstado(m)}</button>`;
+            });
         }
 
         function selectNum(num, isAutoSkipped) {
