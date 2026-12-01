@@ -3076,11 +3076,13 @@
 
         function identRealTurno(k) {
             const seq = getProdSeq(realData[k]);
-            if (!seq.length) return { id: 'sin', m: null };
+            if (!seq.length) return { id: 'sin', m: null, cat: '' };
             const props = proporcionCambio(k, seq) || seq.map(() => 1 / seq.length);
-            let mi = 0;
-            props.forEach((p, i) => { if (p > props[mi] + 1e-9) mi = i; });
-            return { id: idSeq(seq[mi]), m: seq[mi] };
+            const porCat = new Map();
+            seq.forEach((t, i) => { const c = categoriaCumpl(t); porCat.set(c, (porCat.get(c) || 0) + props[i]); });
+            let cat = null, mx = -1;
+            porCat.forEach((v, c) => { if (v > mx + 1e-9) { mx = v; cat = c; } });
+            return { id: 'c:' + cat, m: seq.find(t => categoriaCumpl(t) === cat), cat };
         }
 
         function calcularDesvios(year, month) {
@@ -3094,8 +3096,9 @@
                     if (estadoTurno(ds, t) !== 'pasado') { rb = null; previo = null; continue; }
                     const k = key(ds, t);
                     const idr = identRealTurno(k);
-                    if (!rb || rb.id !== idr.id) { rb = { id: idr.id, m: idr.m, desde: { fecha: ds, turno: t }, hasta: { fecha: ds, turno: t }, n: 0 }; previo = null; }
+                    if (!rb || rb.id !== idr.id) { rb = { id: idr.id, m: idr.m, cat: idr.cat, moldes: [], desde: { fecha: ds, turno: t }, hasta: { fecha: ds, turno: t }, n: 0 }; previo = null; }
                     rb.hasta = { fecha: ds, turno: t }; rb.n++;
+                    getProdSeq(realData[k]).forEach(x => { if (categoriaCumpl(x) === rb.cat && !rb.moldes.includes(x.moldeCompleto)) rb.moldes.push(x.moldeCompleto); });
                     const ev = evaluarProduccion(ds, t);
                     if (!peso[ev.status]) continue;
                     const plan = seqTexto(getProdSeq(planData[k]));
@@ -3131,7 +3134,7 @@
         function textoBloqueReal(e) {
             if (!e || !e.rb) return '';
             const r = e.rb;
-            const nom = r.m ? `${nombreProducto(r.m)} (${r.m.number})` : 'Sin producción';
+            const nom = r.cat ? `${r.cat}${r.moldes && r.moldes.length ? ' · ' + r.moldes.join(', ') : ''}` : 'Sin producción';
             return `${nom} · ${fechaCorta(r.desde.fecha)} ${r.desde.turno} → ${fechaCorta(r.hasta.fecha)} ${r.hasta.turno} (${r.n} turno${r.n > 1 ? 's' : ''})`;
         }
 
@@ -3241,7 +3244,7 @@
         function textoPendiente(p) {
             if (p.tipo === 'mod') return { t: `✏️ Modificación · ${p.m.tipo}`, d: `${fechaCorta(p.m.fi)} ${p.m.ti} → ${fechaCorta(p.m.ff)} ${p.m.tf}` };
             const e = p.e;
-            return { t: `⚠ Desvío · ${e.rb && e.rb.m ? nombreProducto(e.rb.m) + ' (' + e.rb.m.number + ')' : 'sin producción'}`, d: `${fechaCorta(e.fecha)} ${e.turno}${e.turnos > 1 ? ` → ${fechaCorta(e.hasta.fecha)} ${e.hasta.turno}` : ''} · ${e.pendientes.length} de ${e.turnos} turno${e.turnos > 1 ? 's' : ''} sin justificar` };
+            return { t: `⚠ Desvío · ${e.rb && e.rb.cat ? e.rb.cat : 'sin producción'}`, d: `${fechaCorta(e.fecha)} ${e.turno}${e.turnos > 1 ? ` → ${fechaCorta(e.hasta.fecha)} ${e.hasta.turno}` : ''} · ${e.pendientes.length} de ${e.turnos} turno${e.turnos > 1 ? 's' : ''} sin justificar` };
         }
         function htmlPendientes() {
             if (modo !== 'produccion') return '';
@@ -3525,23 +3528,87 @@
             if (!seqR.length && planProd.length && !tnRealTurno(k) && new Date() < new Date(limiteTurno(dateStr, turno, 'fin').getTime() + GRACIA_CARGA_HORAS * 3600000)) {
                 return { status: 'hoy', score: null, emoji: '⏳', msg: 'Esperando carga del turno', detalle: [] };
             }
-            const agrupar = seq => { const m = new Map(); seq.forEach(t => { const c = categoriaCumpl(t); if (!m.has(c)) m.set(c, []); if (!m.get(c).includes(t.moldeCompleto)) m.get(c).push(t.moldeCompleto); }); return m; };
-            const catP = agrupar(getProdSeq(planData[k])), catR = agrupar(seqR);
+            const b = balanceTurno(k);
+            const moldesDe = seq => { const m = new Map(); seq.forEach(t => { const c = categoriaCumpl(t); if (!m.has(c)) m.set(c, []); if (!m.get(c).includes(t.moldeCompleto)) m.get(c).push(t.moldeCompleto); }); return m; };
+            const mP = moldesDe(getProdSeq(planData[k])), mR = moldesDe(seqR);
+            const fh = h => fmtDias(Math.round(h * 2) / 2);
             const detalle = [];
-            let aciertos = 0, extras = 0;
-            catP.forEach((moldesP, c) => {
-                const moldesR = catR.get(c);
-                if (!moldesR) { detalle.push(`✖ ${c} no producido`); return; }
-                aciertos++;
-                const iguales = moldesP.length === moldesR.length && moldesP.every(m => moldesR.includes(m));
-                detalle.push(`✔ ${c} producido${iguales ? '' : ` (molde ${moldesR.join(', ')}${moldesP.length ? ` · plan ${moldesP.join(', ')}` : ''})`}`);
+            if (!b.sP) {
+                if (!seqR.length) return EVAL_VACIO;
+                const hR = horasTurno(k);
+                mR.forEach((ms, c) => detalle.push(`➕ ${c} no planificado (${ms.join(', ')})`));
+                if (hR !== null && hR <= TOL_DESVIO_H) { detalle.push(`· Producción menor (${fh(hR)} h): no se considera desvío`); return Object.assign({}, EVAL_VACIO, { detalle }); }
+                return { status: 'noplan', score: null, emoji: '➕', msg: 'Producción sin plan', detalle };
+            }
+            const def = new Map(), exc = new Map();
+            const cats = new Set([...b.P.keys(), ...b.R.keys()]);
+            cats.forEach(c => {
+                const p = b.P.get(c) || 0, r = b.R.get(c) || 0;
+                if (p - r > 0.01) def.set(c, p - r);
+                if (r - p > 0.01) exc.set(c, r - p);
             });
-            catR.forEach((moldesR, c) => { if (!catP.has(c)) { extras++; detalle.push(`➕ ${c} no planificado (${moldesR.join(', ')})`); } });
-            if (!catP.size) return catR.size ? { status: 'noplan', score: null, emoji: '➕', msg: 'Producción sin plan', detalle } : EVAL_VACIO;
-            const score = aciertos / (catP.size + extras);
-            if (score >= 0.999) return { status: 'cumplido', score: 1, emoji: '✅', msg: 'Cumplido', detalle };
-            if (score > 0) return { status: 'parcial', score, emoji: '⚠️', msg: `Parcial (${Math.round(score * 100)}%)`, detalle };
+            const comp = [];
+            [[-1, 'anterior'], [1, 'siguiente']].forEach(([d, nom]) => {
+                const v = turnoVecino(dateStr, turno, d);
+                if (!v || estadoTurno(v.ds, v.t) !== 'pasado') return;
+                const nb = balanceTurno(key(v.ds, v.t));
+                if (!nb.sR && !nb.sP) return;
+                def.forEach((x, c) => {
+                    const sob = Math.max(0, (nb.R.get(c) || 0) - (nb.P.get(c) || 0));
+                    const u = Math.min(x, sob);
+                    if (u > 0.01) { def.set(c, x - u); comp.push(`⇄ ${c}: ${fh(u)} h se produjeron en el turno ${nom}`); }
+                });
+                exc.forEach((x, c) => {
+                    const fal = Math.max(0, (nb.P.get(c) || 0) - (nb.R.get(c) || 0));
+                    const u = Math.min(x, fal);
+                    if (u > 0.01) { exc.set(c, x - u); comp.push(`⇄ ${c}: ${fh(u)} h del turno ${nom} se produjeron en este`); }
+                });
+            });
+            const sum = m => [...m.values()].reduce((a, x) => a + x, 0);
+            const desfase = Math.max(sum(def), sum(exc));
+            mP.forEach((ms, c) => {
+                const p = b.P.get(c) || 0, r = b.R.get(c) || 0;
+                const msR = mR.get(c);
+                const notaMolde = msR && !(ms.length === msR.length && ms.every(m => msR.includes(m))) ? ` · molde ${msR.join(', ')} (plan ${ms.join(', ')})` : '';
+                if (r <= 0.01) detalle.push(`✖ ${c} no producido (plan ${fh(p)} h)`);
+                else if (p - r > 0.25) detalle.push(`≈ ${c} producido ${fh(r)} h de ${fh(p)} h${notaMolde}`);
+                else detalle.push(`✔ ${c} producido${notaMolde}`);
+            });
+            mR.forEach((ms, c) => { if (!mP.has(c)) detalle.push(`➕ ${c} no planificado (${ms.join(', ')}${b.sR ? ' · ' + fh(b.R.get(c) || 0) + ' h' : ''})`); });
+            detalle.push(...comp);
+            const score = Math.max(0, Math.min(1, 1 - desfase / b.sP));
+            if (desfase <= TOL_DESVIO_H + 1e-9) {
+                if (desfase > 0.25) detalle.push(`· Diferencia menor (${fh(desfase)} h): dentro de la tolerancia de ${fh(TOL_DESVIO_H)} h`);
+                const otroMolde = [...mP.keys()].some(c => { const a = mP.get(c), r = mR.get(c); return r && !(a.length === r.length && a.every(m => r.includes(m))); });
+                if (otroMolde) detalle.push('· Otro molde del mismo tipo: no es desvío (podés dejar un comentario)');
+                return { status: 'cumplido', score: 1, emoji: '✅', msg: 'Cumplido', detalle };
+            }
+            if (score > 0.01) return { status: 'parcial', score, emoji: '⚠️', msg: `Parcial (${Math.round(score * 100)}%)`, detalle };
             return { status: 'desvio', score: 0, emoji: '❌', msg: 'Desvío', detalle };
+        }
+
+        const TOL_DESVIO_H = 2;
+        function turnoVecino(ds, t, d) {
+            let i = TURNOS.indexOf(t) + d;
+            let fecha = ds;
+            if (i < 0 || i >= TURNOS.length) { const dt = new Date(ds + 'T12:00:00'); dt.setDate(dt.getDate() + (i < 0 ? -1 : 1)); fecha = formatYYYYMMDD(dt); i = (i + TURNOS.length) % TURNOS.length; }
+            return { ds: fecha, t: TURNOS[i] };
+        }
+        function balanceTurno(k) {
+            const P = new Map(), R = new Map();
+            ventanasProd(planData[k]).forEach(w => { if (w.dur > 0) { const c = categoriaCumpl(w.t); P.set(c, (P.get(c) || 0) + w.dur); } });
+            let sP = 0; P.forEach(v => { sP += v; });
+            const seqR = getProdSeq(realData[k]);
+            let sR = 0;
+            if (seqR.length) {
+                const props = proporcionCambio(k, seqR) || seqR.map(() => 1 / seqR.length);
+                let hR = horasTurno(k);
+                hR = hR === null ? HORAS_TURNO : Math.max(0, Math.min(HORAS_TURNO, hR));
+                const base = sP || hR;
+                seqR.forEach((t, i) => { const c = categoriaCumpl(t); R.set(c, (R.get(c) || 0) + props[i] * base); });
+                sR = hR;
+            }
+            return { P, R, sP, sR };
         }
 
         function evaluarPruebas(dateStr, turno) {
