@@ -1440,7 +1440,7 @@
         .gh-l-jus { height: 28px; color: var(--text-muted); font-size: 0.56rem !important; border-top: 1px solid var(--border); }
         .gh-jus { top: 208px; height: 28px; border-top: 1px solid var(--border); }
         .gh-jb { position: absolute; top: 4px; bottom: 4px; border-radius: 6px; display: flex; align-items: center; padding: 0 8px; gap: 4px; overflow: hidden; font-size: 0.66rem; font-weight: 800; white-space: nowrap; border: 1px solid; }
-        body.modo-produccion .gh-jb { cursor: pointer; }
+        .gh-jb { cursor: pointer; }
         .gh-jb i { position: absolute; top: 0; bottom: 0; opacity: 0.55; }
         .gh-jb i.pe { background: repeating-linear-gradient(135deg, rgba(255,69,58,0.55) 0 4px, transparent 4px 8px); }
         .gh-jb i.ok { background: rgba(48,209,88,0.28); }
@@ -1449,7 +1449,7 @@
         .gh-jb.ok { border-color: rgba(48,209,88,0.7); background: rgba(48,209,88,0.1); color: var(--green); }
         .gh-jb.pend { border-color: rgba(255,69,58,0.8); border-style: dashed; background: rgba(255,69,58,0.08); color: #ff6961; }
         .gh-jb.par { border-color: rgba(255,159,10,0.8); border-style: dashed; background: rgba(255,159,10,0.08); color: var(--orange); }
-        body.modo-produccion .gh-jb:hover { filter: brightness(1.25); box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+        .gh-jb:hover { filter: brightness(1.25); box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
         .gh-jb.flash, .gh-st.flash { animation: ghFlash 1.4s ease 2; }
         @keyframes ghFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,214,10,0); } 40% { box-shadow: 0 0 0 4px rgba(255,214,10,0.9); } }
         .gh-scroll { flex: 1; overflow-x: auto; overflow-y: hidden; scroll-behavior: auto; }
@@ -2939,21 +2939,32 @@
             const ed = modo === 'produccion';
             let h = '';
             desviosMes.lista.forEach(e => {
-                const xs = e.keys.map(xDe).filter(x => x !== null);
-                if (!xs.length) return;
-                const rbk = e.rb ? [key(e.rb.desde.fecha, e.rb.desde.turno), key(e.rb.hasta.fecha, e.rb.hasta.turno)].map(xDe) : [null, null];
-                const x0 = Math.min(...xs), x1 = Math.max(...xs) + 8;
-                const r0 = rbk[0] !== null ? Math.min(rbk[0], x0) : x0, r1 = rbk[1] !== null ? Math.max(rbk[1] + 8, x1) : x1;
+                const pts = e.keys.map(k => ({ k, x: xDe(k) })).filter(p => p.x !== null).sort((a, b) => a.x - b.x);
+                if (!pts.length) return;
+                const tramos = [];
+                pts.forEach(p => { const u = tramos[tramos.length - 1]; if (u && p.x - u[u.length - 1].x <= 8) u.push(p); else tramos.push([p]); });
                 const j = e.just;
                 const propias = e.keys.filter(k => moldesExt.justTurno.has(k) || justMod(k));
                 const pend = e.pendientes.length;
                 const est = pend ? (pend < e.turnos ? 'par' : 'pend') : 'ok';
                 const txt = j ? `📝 ${j.motivo}` : pend ? `⚠ Sin justificar${e.turnos > 1 ? ` · ${pend}/${e.turnos}` : ''}` : '📝 Por turno';
-                const w = (r1 - r0) * z;
-                const tip = `Bloque real: ${textoBloqueReal(e)}\nDesvíos: ${e.turnos} turno${e.turnos > 1 ? 's' : ''} (${fechaCorta(e.fecha)} ${e.turno} → ${fechaCorta(e.hasta.fecha)} ${e.hasta.turno})\n${j ? `Justificación del bloque: ${j.motivo}${j.sector ? ' · ' + j.sector : ''}` : 'Bloque sin justificación general'}${propias.length ? `\n${propias.length} turno${propias.length > 1 ? 's' : ''} con justificación propia` : ''}${ed ? '\nClic para justificar' : ''}`;
-                h += `<div class="gh-jb ${est}" data-jk="${e.k}" style="left:${(r0 * z).toFixed(1)}px;width:${Math.max(4, w).toFixed(1)}px" title="${escAttr(tip)}"${ed ? ` onclick="abrirJustificacion('${e.pendientes[0] || e.k}')"` : ''}>${e.keys.map(k => { const x = xDe(k); return x === null ? '' : `<i class="${moldesExt.justTurno.has(k) || justMod(k) ? 'pr' : justDe(k, e) ? 'ok' : 'pe'}" style="left:${((x - r0) * z).toFixed(1)}px;width:${(8 * z).toFixed(1)}px"></i>`; }).join('')}${w > 60 ? `<span>${escAttr(txt)}</span>` : ''}</div>`;
+                const tip = `${pend ? '⚠ Falta justificar · clic para justificar' + (ed ? '' : ' (pide ingresar como Producción)') + '\n' : ''}Bloque real: ${textoBloqueReal(e)}\nTurnos con desvío: ${e.keys.map(k => fechaCorta(k.slice(0, 10)) + ' ' + k.slice(-2)).join(', ')}\n${j ? `Justificación del bloque: ${j.motivo}${j.sector ? ' · ' + j.sector : ''}` : 'Bloque sin justificación general'}${propias.length ? `\n${propias.length} turno${propias.length > 1 ? 's' : ''} con justificación propia` : ''}`;
+                tramos.forEach((tr, ti) => {
+                    const r0 = tr[0].x, r1 = tr[tr.length - 1].x + 8;
+                    const w = (r1 - r0) * z;
+                    const kClic = (tr.find(p => !justDe(p.k, e)) || tr[0]).k;
+                    h += `<div class="gh-jb ${est}${tramos.length > 1 ? ' multi' : ''}" data-jk="${ti ? tr[0].k : e.k}" style="left:${(r0 * z).toFixed(1)}px;width:${Math.max(4, w).toFixed(1)}px" title="${escAttr(tip)}" onclick="justificarDesdeGantt('${kClic}')" role="button" tabindex="0">${tr.map(p => `<i class="${moldesExt.justTurno.has(p.k) || justMod(p.k) ? 'pr' : justDe(p.k, e) ? 'ok' : 'pe'}" style="left:${((p.x - r0) * z).toFixed(1)}px;width:${(8 * z).toFixed(1)}px"></i>`).join('')}${w > 60 ? `<span>${escAttr(ti === 0 ? txt : '↔ mismo bloque')}</span>` : ''}</div>`;
+                });
             });
             return h;
+        }
+        let accionTrasLogin = null;
+        function justificarDesdeGantt(k) {
+            if (modo === 'produccion') { abrirJustificacion(k); return; }
+            accionTrasLogin = () => abrirJustificacion(k);
+            abrirModos();
+            elegirModo('produccion');
+            toast('Ingresá como Producción para justificar el bloque', 'warn');
         }
         function ganttHorasHtml(year, month, tnDias) {
             const mes = `${year}-${String(month + 1).padStart(2, '0')}`;
@@ -3583,7 +3594,18 @@
                 });
             });
             const sum = m => [...m.values()].reduce((a, x) => a + x, 0);
-            const desfase = Math.max(sum(def), sum(exc));
+            let desfase = Math.max(sum(def), sum(exc));
+            if (desfase > TOL_DESVIO_H + 1e-9) {
+                const vec = [turnoVecino(dateStr, turno, -1), turnoVecino(dateStr, turno, 1)].map(v => v ? ventanasProd(planData[key(v.ds, v.t)]).map(w => categoriaCumpl(w.t)) : []);
+                const planVec = new Set([].concat(...vec));
+                const defOk = [...def.entries()].filter(([, x]) => x > 0.01).every(([c]) => (b.R.get(c) || 0) > 0.01);
+                const excOk = [...exc.entries()].filter(([, x]) => x > 0.01).every(([c]) => planVec.has(c));
+                const hayCambio = mR.size > 1 || mP.size > 1;
+                if (defOk && excOk && hayCambio) {
+                    comp.push(`⇄ Cambio de tipo corrido ${fh(desfase)} h respecto del plan: se produjeron los tipos planificados, solo cambió el momento del cambio`);
+                    desfase = 0;
+                }
+            }
             mP.forEach((ms, c) => {
                 const p = b.P.get(c) || 0, r = b.R.get(c) || 0;
                 const msR = mR.get(c);
@@ -5510,7 +5532,7 @@
             document.getElementById('modosModal').classList.add('open');
         }
 
-        function cerrarModos() { document.getElementById('modosModal').classList.remove('open'); }
+        function cerrarModos() { document.getElementById('modosModal').classList.remove('open'); if (modo !== 'produccion') accionTrasLogin = null; }
 
         function elegirModo(m) {
             modoElegido = m;
@@ -5536,7 +5558,9 @@
                 if (j.result !== 'success') throw new Error(j.message || 'Contraseña incorrecta');
                 activarModo(modoElegido, pwd);
                 msg.textContent = '✅ Acceso concedido'; msg.className = 'jf-msg ok';
-                setTimeout(cerrarModos, 400);
+                const sig = modoElegido === 'produccion' ? accionTrasLogin : null;
+                accionTrasLogin = null;
+                setTimeout(() => { cerrarModos(); if (sig) sig(); }, 400);
             } catch (err) {
                 msg.textContent = '❌ ' + err.message; msg.className = 'jf-msg err';
             } finally {
