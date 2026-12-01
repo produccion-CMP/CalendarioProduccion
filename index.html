@@ -664,7 +664,16 @@
         .bp-banner small { font-size: 0.72rem; color: var(--text-muted); }
         .bp-banner button { font-family: var(--font); font-size: 0.8rem; font-weight: 700; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-main); cursor: pointer; }
         .bp-banner button.prim { background: var(--accent); border-color: var(--accent); color: #fff; }
-        body.printing .bp-banner, body.printing .btn-borr, body.printing .aviso-just { display: none !important; }
+        body.printing .bp-banner, body.printing .btn-borr, body.printing .aviso-just, body.printing .estado-carga { display: none !important; }
+        .estado-carga { position: fixed; left: 16px; bottom: 16px; z-index: 9000; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 32px); padding: 8px 14px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-muted); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+        .estado-carga[hidden] { display: none; }
+        .estado-carga.act { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+        .estado-carga.err { border-color: rgba(255,159,10,0.6); color: var(--orange); }
+        .estado-carga button { font-family: var(--font); font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-main); cursor: pointer; }
+        .error-carga { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 16px; text-align: center; }
+        .error-carga b { color: #ff6961; font-size: 1.05rem; }
+        .error-carga span { color: var(--text-muted); font-size: 0.85rem; }
+        .error-carga button { margin-top: 6px; font-family: var(--font); font-weight: 800; padding: 9px 18px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
         .bp-mesnav { display: inline-flex; align-items: center; gap: 4px; }
         .bp-mesnav button { width: 30px; height: 30px; padding: 0 !important; font-size: 1.1rem !important; border-radius: 50% !important; }
         .bp-mesnav .bp-mes { min-width: 150px; text-align: center; }
@@ -1794,6 +1803,7 @@
         </div>
     </div>
     <div class="top-loader" id="topLoader"><span></span></div>
+    <div class="estado-carga" id="estadoCarga" hidden role="status" aria-live="polite"></div>
 
     <div class="overlay" id="overlay" onclick="cerrarSelectorMes()"></div>
     <div class="month-selector" id="monthSelector">
@@ -2320,7 +2330,7 @@
         let matchPruebas = { plan: new Map(), real: new Map(), porMolde: new Map() };
         let moldesExt = { estados: new Map(), prod: new Map(), turnosInf: new Map(), horas: new Map(), promedios: new Map(), justif: new Map(), justTurno: new Map(), catalogo: null, coment: new Map(), objetivos: new Map(), base: new Map(), recomendaciones: [], necesidades: [], modificaciones: [], finalizados: new Map(), historial: new Map(), validaciones: new Map(), borradores: new Map(), informe: false, cargado: false, rango: '', diasPromedio: 365 };
         let printState = null;
-        let desviosMes = { lista: [], porInicio: new Map() };
+        let desviosMes = { lista: [], porInicio: new Map(), porTurno: new Map() };
         const colorCache = {};
 
         function hoyStr() { return formatYYYYMMDD(new Date()); }
@@ -2446,9 +2456,61 @@
 
         function normalizarTarea(tarea) { if (!tarea) return ''; return tarea.replace(/Ã³/g, 'ó').replace(/Ã©/g, 'é').replace(/Ã±/g, 'ñ'); }
 
-        async function fetchCSV(url) {
-            const r = await fetch(url); const t = await r.text();
-            return new Promise(resolve => Papa.parse(t, { header: true, skipEmptyLines: true, transformHeader: h => h.trim().toUpperCase().replace(/:/g, ''), complete: res => resolve(res.data) }));
+        function esperar(ms) { return new Promise(r => setTimeout(r, ms)); }
+        async function fetchTexto(url, ms, intentos, validar) {
+            let ultimo = null;
+            for (let i = 0; i < intentos; i++) {
+                const ctrl = new AbortController();
+                const tm = setTimeout(() => ctrl.abort(), ms);
+                try {
+                    const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    const t = await r.text();
+                    if (validar) validar(t);
+                    return t;
+                } catch (err) { ultimo = err; }
+                finally { clearTimeout(tm); }
+                if (i < intentos - 1) await esperar(700 * (i + 1));
+            }
+            throw ultimo || new Error('Sin respuesta');
+        }
+        function validadorCSV(requerida, previo) {
+            return t => {
+                const ini = t.slice(0, 400).trim();
+                if (!ini || ini.charAt(0) === '<') throw new Error('Respuesta inválida de la planilla');
+                const enc = ini.split(/\r?\n/)[0].toUpperCase();
+                if (requerida && enc.indexOf(requerida) < 0) throw new Error('Encabezados no reconocidos');
+                if (previo) {
+                    const n = t.split('\n').length, np = previo.split('\n').length;
+                    if (np > 20 && n < np * 0.6) throw new Error('Datos incompletos');
+                }
+            };
+        }
+        function parseCSV(t) {
+            return Papa.parse(t, { header: true, skipEmptyLines: true, transformHeader: h => h.trim().toUpperCase().replace(/:/g, '') }).data;
+        }
+        async function fetchCSV(url) { return parseCSV(await fetchTexto(url, 25000, 3, validadorCSV('', null))); }
+
+        const CACHE_LOCAL_V = 'v1';
+        function leerCacheLocal(clave) {
+            try { const o = JSON.parse(localStorage.getItem('cache_' + clave) || 'null'); return o && o.v === CACHE_LOCAL_V ? o : null; } catch (e) { return null; }
+        }
+        function guardarCacheLocal(clave, datos) {
+            let txt;
+            try { txt = JSON.stringify(Object.assign({ v: CACHE_LOCAL_V, t: Date.now() }, datos)); } catch (e) { return; }
+            try { localStorage.setItem('cache_' + clave, txt); return; } catch (e) { }
+            try { Object.keys(localStorage).filter(k => k.startsWith('cache_ext_') && k !== 'cache_' + clave).forEach(k => localStorage.removeItem(k)); localStorage.setItem('cache_' + clave, txt); } catch (e) { }
+        }
+        function haceTxt(t) {
+            const m = Math.round((Date.now() - t) / 60000);
+            return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`;
+        }
+        function estadoCarga(txt, tipo) {
+            const el = document.getElementById('estadoCarga');
+            if (!el) return;
+            el.hidden = !txt;
+            el.className = 'estado-carga' + (tipo ? ' ' + tipo : '');
+            el.innerHTML = txt || '';
         }
 
         function processData(rows) {
@@ -2521,27 +2583,25 @@
 
         function rangoMes(year, month) { return { desde: sumarDias(formatYYYYMMDD(new Date(year, month, 1)), -1), hasta: sumarDias(formatYYYYMMDD(new Date(year, month + 1, 0)), 1) }; }
 
-        async function fetchExt(year, month, intento) {
+        async function fetchExt(year, month, fresco) {
             const { desde, hasta } = rangoMes(year, month);
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 60000);
+            let j = null;
             try {
-                const r = await fetch(`${URL_SCRIPT}?accion=datos&desde=${desde}&hasta=${hasta}`, { signal: ctrl.signal });
-                const j = await r.json();
-                if (j.result !== 'success') throw new Error(j.message || 'Respuesta inválida');
+                const t = await fetchTexto(`${URL_SCRIPT}?accion=datos&desde=${desde}&hasta=${hasta}${fresco ? '&fresco=1' : ''}`, 60000, 2, t => {
+                    const o = JSON.parse(t);
+                    if (o.result !== 'success') throw new Error(o.message || 'Respuesta inválida');
+                    j = o;
+                });
                 if (j.errorInforme) console.warn('Informe:', j.errorInforme);
                 return { j, rango: desde + '|' + hasta };
             } catch (err) {
-                if (!intento && (err.name === 'AbortError' || err instanceof TypeError)) return fetchExt(year, month, 1);
                 throw err;
-            } finally {
-                clearTimeout(timer);
             }
         }
 
-        function avisoExt(err) {
+        function avisoExt(err, conCache) {
             const txt = err && err.name === 'AbortError' ? 'el servidor tardó demasiado' : (err && err.message) || 'error de conexión';
-            toast(`⚠️ No se pudo cargar la producción real y los datos del informe (${txt}). Se muestra solo el plan; reintentá en unos segundos.`, 'err');
+            toast(conCache ? `⚠️ No se pudo actualizar la producción real (${txt}). Se muestran los últimos datos guardados.` : `⚠️ No se pudo cargar la producción real y los datos del informe (${txt}). Se muestra solo el plan; reintentá en unos segundos.`, 'err');
         }
 
         function extVacio(rango) {
@@ -2665,14 +2725,52 @@
         }
 
         let cargaInicial = true;
+        let cargaSeq = 0, cargando = false;
+        function aplicarCSV(planT, realT, moldT) {
+            construirCatalogo(moldT ? parseCSV(moldT) : []);
+            const planRows = parseCSV(planT);
+            planFilas = planRows;
+            planBase = processData(planRows); realData = processData(parseCSV(realT));
+            planData = planBase;
+            construirMatchPruebas();
+        }
+        function renderSeguro() {
+            if (printState) return;
+            try { renderGantt(); }
+            catch (err) { console.error(err); toast('⚠️ Error al dibujar la vista: ' + err.message, 'err'); }
+        }
+        function errorCarga(err) {
+            const txt = err && err.name === 'AbortError' ? 'la planilla tardó demasiado en responder' : (err && err.message) || 'error de conexión';
+            document.getElementById('ganttWrapper').innerHTML = `<div class="error-carga"><b>No se pudieron cargar los datos</b><span>${escAttr(txt)}. Revisá la conexión e intentá de nuevo.</span><button onclick="loadData(false, true)">🔄 Reintentar</button></div>`;
+        }
+
         async function loadData(silencioso, conPantalla) {
+            const seq = ++cargaSeq;
+            const vigente = () => seq === cargaSeq;
+            cargando = true;
             const loader = document.getElementById('loader');
             const barra = document.getElementById('topLoader');
             const year = currentDate.getFullYear(), month = currentDate.getMonth();
             const { desde, hasta } = rangoMes(year, month);
             const rango = desde + '|' + hasta;
-            const pantalla = cargaInicial || !!conPantalla;
-            if (conPantalla && !cargaInicial) {
+            let pantalla = cargaInicial || !!conPantalla;
+            const cCsv = leerCacheLocal('csv');
+            const cExt = leerCacheLocal('ext_' + rango);
+            let mostrado = false;
+            if (pantalla && cCsv && cCsv.plan && cCsv.real && ((cExt && cExt.j) || (moldesExt.rango === rango && moldesExt.cargado))) {
+                try {
+                    aplicarCSV(cCsv.plan, cCsv.real, cCsv.moldes);
+                    if (!(moldesExt.rango === rango && moldesExt.cargado)) moldesExt = cExt && cExt.j ? procesarExt(cExt.j, rango) : extVacio(rango);
+                    reaplicarPlan();
+                    renderSeguro();
+                    mostrado = true;
+                    pantalla = false;
+                    cargaInicial = false;
+                    loader.classList.add('hidden'); loader.classList.remove('cambio-mes');
+                    estadoCarga(`⏳ Mostrando datos guardados ${haceTxt(Math.min(cCsv.t, cExt ? cExt.t : Date.now()))} · actualizando…`, 'act');
+                } catch (err) { console.warn('Caché local inválido', err); mostrado = false; }
+            }
+            if (pantalla && conPantalla && !cargaInicial) {
                 document.querySelectorAll('.splash-pasos li').forEach(li => { li.className = ''; });
                 const sb = document.getElementById('splashBar'); if (sb) sb.style.width = '0%';
                 const sub = document.querySelector('.splash-sub');
@@ -2680,45 +2778,63 @@
                 loader.classList.add('cambio-mes');
             }
             if (pantalla) loader.classList.remove('hidden');
-            else if (!silencioso) barra.classList.add('on');
+            if (!silencioso || mostrado) barra.classList.add('on');
+            let pendienteExt = false;
+            const necesitaExt = silencioso || mostrado || moldesExt.rango !== rango || !moldesExt.cargado;
             try {
-                const extP = (silencioso || moldesExt.rango !== rango || !moldesExt.cargado)
-                    ? seguir(fetchExt(year, month), 'pasoExt').catch(err => { console.warn('Datos externos no disponibles:', err); avisoExt(err); return null; })
+                const extP = necesitaExt
+                    ? seguir(fetchExt(year, month), 'pasoExt').then(e => { guardarCacheLocal('ext_' + rango, { j: e.j }); return e; }).catch(err => { console.warn('Datos externos no disponibles:', err); return { error: err }; })
                     : (marcarPaso('pasoExt', 'ok'), Promise.resolve('cache'));
-                const [planRows, realRows, moldRows] = await Promise.all([
-                    seguir(fetchCSV(CSV_PLAN), 'pasoPlan'),
-                    seguir(fetchCSV(CSV_REAL), 'pasoReal'),
-                    seguir(fetchCSV(CSV_MOLDES), 'pasoCat').catch(() => [])
+                const csvDe = (url, id, campo, req) => seguir(fetchTexto(url, 25000, 3, validadorCSV(req, cCsv && cCsv[campo])), id).catch(err => {
+                    if (cCsv && cCsv[campo]) { console.warn(campo, err); return { viejo: cCsv[campo], err }; }
+                    throw err;
+                });
+                const [planR, realR, moldR] = await Promise.all([
+                    csvDe(CSV_PLAN, 'pasoPlan', 'plan', 'LADRILLO'),
+                    csvDe(CSV_REAL, 'pasoReal', 'real', 'LADRILLO'),
+                    csvDe(CSV_MOLDES, 'pasoCat', 'moldes', '').catch(() => '')
                 ]);
-                construirCatalogo(moldRows);
-                planFilas = planRows;
-                planBase = processData(planRows); realData = processData(realRows);
-                planData = planBase;
-                construirMatchPruebas();
+                if (!vigente()) return;
+                const txt = x => typeof x === 'string' ? x : x.viejo;
+                const csvViejo = [planR, realR, moldR].some(x => x && typeof x !== 'string');
+                aplicarCSV(txt(planR), txt(realR), txt(moldR));
+                if (!csvViejo) guardarCacheLocal('csv', { plan: planR, real: realR, moldes: moldR || (cCsv && cCsv.moldes) || '' });
                 const aplicarExt = ext => {
-                    if (ext && ext !== 'cache') moldesExt = procesarExt(ext.j, ext.rango);
-                    else if (!ext && moldesExt.rango !== rango) moldesExt = extVacio(rango);
+                    if (!vigente()) return;
+                    if (ext && ext !== 'cache' && !ext.error) moldesExt = procesarExt(ext.j, rango);
+                    else if (ext && ext.error) {
+                        if (!(moldesExt.rango === rango && moldesExt.cargado)) moldesExt = cExt && cExt.j ? procesarExt(cExt.j, rango) : extVacio(rango);
+                        if (!silencioso || !cExt) avisoExt(ext.error, !!(cExt && cExt.j));
+                    }
                     reaplicarPlan();
-                    if (!printState) renderGantt();
+                    renderSeguro();
+                    const viejo = csvViejo || (ext && ext.error);
+                    estadoCarga(viejo ? `⚠️ No se pudo actualizar todo: se muestran datos guardados${cCsv ? ' ' + haceTxt(cCsv.t) : ''} · <button onclick="loadData(false)">Reintentar</button>` : '', viejo ? 'err' : '');
                 };
-                const ext = await Promise.race([extP, new Promise(r => setTimeout(() => r('pendiente'), 15000))]);
+                const ext = await Promise.race([extP, esperar(mostrado ? 1 : 15000).then(() => 'pendiente')]);
+                if (!vigente()) return;
                 if (ext === 'pendiente') {
-                    if (moldesExt.rango !== rango) moldesExt = extVacio(rango);
+                    if (!(moldesExt.rango === rango)) moldesExt = cExt && cExt.j ? procesarExt(cExt.j, rango) : extVacio(rango);
                     reaplicarPlan();
-                    if (!printState) renderGantt();
+                    renderSeguro();
                     barra.classList.add('on');
-                    toast('⏳ El servidor está tardando: se muestra el plan y la producción real se completa al llegar los datos.', '');
-                    extP.then(e2 => {
-                        const vigente = rangoMes(currentDate.getFullYear(), currentDate.getMonth());
-                        if (vigente.desde + '|' + vigente.hasta === rango && e2) aplicarExt(e2);
-                    }).finally(() => barra.classList.remove('on'));
-                } else aplicarExt(ext);
+                    if (!mostrado) estadoCarga(cExt ? `⏳ Producción real de ${haceTxt(cExt.t)} · actualizando…` : '⏳ El servidor está tardando: la producción real se completa al llegar los datos…', 'act');
+                    else estadoCarga(`⏳ Mostrando datos guardados ${haceTxt(cExt ? cExt.t : cCsv.t)} · actualizando…`, 'act');
+                    pendienteExt = true;
+                    extP.then(e2 => aplicarExt(e2)).finally(() => { if (vigente()) { barra.classList.remove('on'); cargando = false; } });
+                    return;
+                }
+                aplicarExt(ext);
             } catch (error) {
                 console.error(error);
-                if (!silencioso) document.getElementById('ganttWrapper').innerHTML = '<p style="color:var(--red); text-align:center; font-weight:bold; margin-top: 20px;">Error al cargar datos.</p>';
+                if (!vigente()) return;
+                if (!mostrado && !silencioso) errorCarga(error);
+                else estadoCarga(`⚠️ No se pudo actualizar (${escAttr(error.message || 'error de conexión')}) · <button onclick="loadData(false)">Reintentar</button>`, 'err');
             } finally {
-                barra.classList.remove('on');
-                if (pantalla) { cargaInicial = false; setTimeout(() => { loader.classList.add('hidden'); loader.classList.remove('cambio-mes'); }, 450); }
+                if (vigente()) {
+                    if (!pendienteExt) { barra.classList.remove('on'); cargando = false; }
+                    if (pantalla) { cargaInicial = false; setTimeout(() => { loader.classList.add('hidden'); loader.classList.remove('cambio-mes'); }, 450); }
+                } else if (pantalla) { cargaInicial = false; }
             }
         }
 
@@ -3815,8 +3931,8 @@
 
         function planVista() { return leerVistaPrisma() === 'orig' ? (planBase || planData) : (planUltimo || planData); }
         function renderGantt() {
-            bpBanner();
-            avisoJustificar();
+            try { bpBanner(); } catch (err) { console.error(err); }
+            try { avisoJustificar(); } catch (err) { console.error(err); }
             if (currentView === 'plan' && !printState && borrPreview && borr && borr.mes === mesClave()) return conPlan(bpDatosVista(), renderGanttInterno);
             if (currentView === 'plan' && !printState) return conPlan(planVista(), renderGanttInterno);
             return renderGanttInterno();
@@ -5345,9 +5461,35 @@
 
         const INACTIVIDAD_MS = 2 * 60 * 60 * 1000;
         let timerInactividad = null, ultimaActividad = Date.now();
+        const SESION_KEY = 'sesionEditor';
+        function codPwd(p) { try { return btoa(unescape(encodeURIComponent(p))); } catch (e) { return ''; } }
+        function decPwd(p) { try { return decodeURIComponent(escape(atob(p))); } catch (e) { return ''; } }
+        function guardarSesion() {
+            if (!modo || !modoPwd) return;
+            const o = JSON.stringify({ m: modo, p: codPwd(modoPwd), t: ultimaActividad });
+            try { sessionStorage.setItem(SESION_KEY, o); } catch (e) { }
+            try { localStorage.setItem(SESION_KEY, o); } catch (e) { }
+        }
+        function borrarSesion(m) {
+            try { sessionStorage.removeItem(SESION_KEY); } catch (e) { }
+            try { const l = JSON.parse(localStorage.getItem(SESION_KEY) || 'null'); if (!l || !m || l.m === m) localStorage.removeItem(SESION_KEY); } catch (e) { }
+        }
+        function leerSesion() {
+            const almacenes = [];
+            try { almacenes.push(sessionStorage); } catch (e) { }
+            try { almacenes.push(localStorage); } catch (e) { }
+            for (const st of almacenes) {
+                try {
+                    const o = JSON.parse(st.getItem(SESION_KEY) || 'null');
+                    if (o && MODOS[o.m] && o.p && Date.now() - (o.t || 0) < INACTIVIDAD_MS) return { m: o.m, pwd: decPwd(o.p), t: o.t };
+                } catch (e) { }
+            }
+            return null;
+        }
         function registrarActividad() {
             ultimaActividad = Date.now();
             if (!modo) return;
+            guardarSesion();
             clearTimeout(timerInactividad);
             timerInactividad = setTimeout(cerrarPorInactividad, INACTIVIDAD_MS);
         }
@@ -5363,24 +5505,28 @@
 
         function activarModo(m, pwd) {
             modo = m; modoPwd = pwd;
-            try { sessionStorage.removeItem('modoEditor'); } catch (e) { }
             registrarActividad();
             aplicarModo();
             if (m === 'comercial' && currentView !== 'plan') setView('plan'); else renderGantt();
         }
 
         function salirModo() {
+            borrarSesion(modo);
             modo = null; modoPwd = '';
             clearTimeout(timerInactividad);
-            try { sessionStorage.removeItem('modoEditor'); } catch (e) { }
             aplicarModo();
             cerrarModos();
             renderGantt();
         }
 
         function restaurarModo() {
-            try { sessionStorage.removeItem('modoEditor'); } catch (e) { }
+            const ses = leerSesion();
             modo = null; modoPwd = '';
+            if (ses && ses.pwd) {
+                modo = ses.m; modoPwd = ses.pwd;
+                ultimaActividad = Date.now();
+                registrarActividad();
+            }
             aplicarModo();
         }
 
@@ -5392,7 +5538,7 @@
             else {
                 b.classList.add('on');
                 b.className = `modo-banner on mb-${modo}`;
-                b.innerHTML = `<span>${MODOS[modo].ico} <b>${MODOS[modo].nombre}</b> · los cambios se guardan en la planilla · se cierra al recargar o tras 2 h sin actividad</span><span class="mb-btns">${modo === 'produccion' ? '<button onclick="abrirMails()">📧 Casillas de mail</button><button onclick="abrirCatalogo()">🧭 Causas</button>' : ''}<button onclick="salirModo()">Salir</button></span>`;
+                b.innerHTML = `<span>${MODOS[modo].ico} <b>${MODOS[modo].nombre}</b> · los cambios se guardan en la planilla · la sesión sigue abierta al recargar y se cierra tras 2 h sin actividad o con «Salir»</span><span class="mb-btns">${modo === 'produccion' ? '<button onclick="abrirMails()">📧 Casillas de mail</button><button onclick="abrirCatalogo()">🧭 Causas</button>' : ''}<button onclick="salirModo()">Salir</button></span>`;
             }
             document.getElementById('btnModo').classList.toggle('activo', !!modo);
         }
@@ -7636,7 +7782,7 @@
             updateClock(); setInterval(updateClock, 15000);
             iniciarTooltips();
             document.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' && ganttFecha && document.getElementById('ganttModal').style.display === 'flex' && !document.querySelector('.jf-overlay.open')) abrirGantt(sumarDias(ganttFecha, -1)); if (e.key === 'ArrowRight' && ganttFecha && document.getElementById('ganttModal').style.display === 'flex' && !document.querySelector('.jf-overlay.open')) abrirGantt(sumarDias(ganttFecha, 1)); if (e.key === 'Escape') { ocultarTooltip(); cerrarModificacion(); cerrarSolicitudes(); cerrarEstadoMoldes(); cerrarLeyenda(); cerrarMails(); cerrarGantt(); cerrarJustificacion(); cerrarModos(); cerrarRecomendacion(); cerrarValidacion(); cerrarRespuesta(); } });
-            setInterval(() => { if (!printState && document.visibilityState === 'visible') loadData(true); }, RECARGA_MIN * 60000);
+            setInterval(() => { if (!printState && !cargando && document.visibilityState === 'visible') loadData(true); }, RECARGA_MIN * 60000);
             window.addEventListener('resize', () => {
                 const currentIsMobile = window.innerWidth <= 768;
                 if (currentIsMobile !== isMobileState && !printState) { isMobileState = currentIsMobile; renderGantt(); }
