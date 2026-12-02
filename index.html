@@ -2880,9 +2880,8 @@
             for (const c of [claveTipo(nombreProducto(t)), claveTipo(tipoProducto(t)), claveTipo(tipoVelocidad(t))]) { const v = moldesExt.objetivos.get(c); if (v > 0) return { tn: v / TURNOS_POR_DIA, dia: v, fuente: 'obj' }; }
             return null;
         }
-        function fuenteActual() { return currentView === 'cumpl' && moldesExt.objetivos.size ? 'obj' : 'prom'; }
+        function fuenteActual() { return currentView === 'cumpl' ? 'obj' : 'prom'; }
         function refProducto(t, fuente) {
-            if ((fuente || fuenteActual()) === 'obj') { const o = objetivoProducto(t); if (o) return o; }
             const p = promedioProducto(t);
             return p ? { tn: p.tn, n: p.n, fuente: 'prom' } : null;
         }
@@ -3074,17 +3073,13 @@
         function factorHoras(k, datos) { const h = horasPlanTurno(k, datos); return h === null ? 1 : h / HORAS_TURNO; }
 
         function tnPlanTurno(k, fuente) {
-            const datosF = fuente === 'obj' && planObjetivo ? planObjetivo : planData;
-            let seq = getProdSeq(datosF[k]);
-            if (!seq.length || (!moldesExt.promedios.size && !moldesExt.objetivos.size)) return null;
-            let segunReal = false;
-            if (fuente === 'obj' && estadoTurno(k.slice(0, 10), k.slice(11)) === 'pasado') {
-                const sr = getProdSeq(realData[k]);
-                if (sr.length) { segunReal = sr.map(categoriaCumpl).join(',') !== seq.map(categoriaCumpl).join(','); seq = sr; }
-            }
+            const datosF = fuente === 'obj' && planTn ? planTn : planData;
+            const seq = getProdSeq(datosF[k]);
+            if (!seq.length || !moldesExt.promedios.size) return null;
+            const segunReal = false;
             const f = factorHoras(k, datosF);
-            const hs = segunReal ? seq.map(() => f * HORAS_TURNO / seq.length) : durSeq(datosF[k]);
-            const partes = seq.map((t, i) => ({ t, p: refProducto(t, fuente), h: hs[i] }));
+            const hs = durSeq(datosF[k]);
+            const partes = seq.map((t, i) => ({ t, p: refProducto(t, 'prom'), h: hs[i] }));
             const tn = partes.reduce((a, x) => a + (x.p ? x.p.tn * x.h / HORAS_TURNO : 0), 0);
             return { tn, completo: partes.every(x => x.p), partes, horas: horasPlanTurno(k, datosF), horasReal: horasTurno(k), factor: f, segunReal };
         }
@@ -3198,14 +3193,14 @@
         function filaCausa(c, nEval, cls) {
             nEval = Math.max(1, nEval);
             const sin = c.nombre === 'Sin justificar' || c.nombre === 'Sin sector';
-            return `<div class="kc-fila" title="${escAttr(`${c.nombre}: ${fmtTurnos(c.turnos)} turno${c.turnos === 1 ? '' : 's'} · −${(c.perd / nEval * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} pts`)}"><span>${escAttr(c.nombre)}</span><div class="ca-bar ${sin ? 'sin' : cls}"><span style="width:${Math.round(c.pct * 100)}%"></span></div><b>${Math.round(c.pct * 100)}%</b></div>`;
+            return `<div class="kc-fila" title="${escAttr(`${c.nombre}: ${fmtTurnos(c.turnos)} turno${c.turnos === 1 ? '' : 's'} · ${Math.round(c.pct * 100)}%`)}"><span>${escAttr(c.nombre)}</span><div class="ca-bar ${sin ? 'sin' : cls}"><span style="width:${Math.round(c.pct * 100)}%"></span></div><b>${Math.round(c.pct * 100)}%</b></div>`;
         }
 
         function htmlCausas(an, nEval) {
             if (!nEval) return '';
             if (!an.turnos) return `<div class="kpi-card kpi-causas" style="--kc:var(--green)"><div class="kpi-label">🔎 Causas de desvío</div><div class="kpi-sub">Sin desvíos ni modificaciones en los turnos cerrados del mes</div></div>`;
             const sinJ = an.motivos.find(m => m.nombre === 'Sin justificar');
-            return `<div class="kpi-card kpi-causas" style="--kc:#5e5ce6" onclick="abrirCausas()" role="button" title="Clic para ver el detalle"><div class="kpi-label">🔎 Causas de desvío <small style="font-weight:600;text-transform:none">· ${fmtTurnos(an.turnos)} turnos con desvío o modificación · −${(an.total / nEval * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} pts${sinJ ? ` · ${Math.round(sinJ.pct * 100)}% sin justificar` : ''}${sinJ && modo === 'produccion' ? `<button class="kc-just" onclick="event.stopPropagation(); iniciarRecorrido()">📝 Justificar pendientes ›</button>` : ''}</small></div>
+            return `<div class="kpi-card kpi-causas" style="--kc:#5e5ce6" onclick="abrirCausas()" role="button" title="Clic para ver el detalle"><div class="kpi-label">🔎 Causas de desvío <small style="font-weight:600;text-transform:none">· ${fmtTurnos(an.turnos)} turnos con desvío o modificación${sinJ ? ` · ${Math.round(sinJ.pct * 100)}% sin justificar` : ''}${sinJ && modo === 'produccion' ? `<button class="kc-just" onclick="event.stopPropagation(); iniciarRecorrido()">📝 Justificar pendientes ›</button>` : ''}</small></div>
                 <div class="kc-grid"><div><div class="kc-sub">Principales motivos</div>${an.motivos.slice(0, 4).map(c => filaCausa(c, nEval, '')).join('')}</div><div><div class="kc-sub">Sector responsable</div>${an.sectores.slice(0, 5).map(c => filaCausa(c, nEval, 'sec')).join('')}</div></div></div>`;
         }
 
@@ -3216,7 +3211,7 @@
             for (let d = 1; d <= new Date(year, month + 1, 0).getDate(); d++) TURNOS.forEach(t => { const ds = formatYYYYMMDD(new Date(year, month, d)); if (estadoTurno(ds, t) === 'pasado' && evaluarProduccion(ds, t).score !== null) nEval += pesoEval(key(ds, t)); });
             const tabla = (titulo, lista, cls) => {
                 let ac = 0;
-                return `<div class="ca-sec"><h4>${titulo}</h4><div class="ca-fila cab"><span>Causa</span><span>Participación (acumulado)</span><span class="num">Turnos</span><span class="num">Pts</span></div>${lista.map(c => { ac += c.pct; return `<div class="ca-fila"><span>${escAttr(c.nombre)}</span><div class="ca-bar ${c.nombre.startsWith('Sin ') ? 'sin' : cls}" title="Acumulado ${Math.round(ac * 100)}%"><span style="width:${Math.round(c.pct * 100)}%"></span></div><span class="num">${fmtTurnos(c.turnos)}</span><span class="num">−${(c.perd / nEval * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })}</span></div>`; }).join('')}</div>`;
+                return `<div class="ca-sec"><h4>${titulo}</h4><div class="ca-fila cab"><span>Causa</span><span>Participación (acumulado)</span><span class="num">Turnos</span><span class="num">%</span></div>${lista.map(c => { ac += c.pct; return `<div class="ca-fila"><span>${escAttr(c.nombre)}</span><div class="ca-bar ${c.nombre.startsWith('Sin ') ? 'sin' : cls}" title="Acumulado ${Math.round(ac * 100)}%"><span style="width:${Math.round(c.pct * 100)}%"></span></div><span class="num">${fmtTurnos(c.turnos)}</span><span class="num">${Math.round(c.pct * 100)}%</span></div>`; }).join('')}</div>`;
             };
             let cruce = '';
             if (an.sectores.length && an.turnos) {
@@ -3225,7 +3220,7 @@
                     return `<div class="ca-fila"><span><b>${escAttr(s.nombre)}</b></span><span>${mot ? escAttr(mot.m) : '–'}</span><span class="num">${fmtTurnos(s.turnos)}</span><span class="num">${Math.round(s.pct * 100)}%</span></div>`;
                 }).join('')}</div>`;
             }
-            document.getElementById('csCuerpo').innerHTML = htmlPendientes() + (!an.turnos ? '<p class="modos-sub">Sin desvíos ni modificaciones en los turnos cerrados del mes.</p>' : `<p class="modos-sub">Turnos cerrados con desvío o con modificación del plan, según la causa y el sector registrados (las pruebas no se consideran). La participación es por turnos; los puntos son los de cumplimiento perdidos. Total: <b>${fmtTurnos(an.turnos)} turnos</b> · <b>−${(an.total / Math.max(1, nEval) * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} pts</b>.</p>${tabla('Por motivo', an.motivos, '')}${tabla('Por sector responsable', an.sectores, 'sec')}${cruce}`);
+            document.getElementById('csCuerpo').innerHTML = htmlPendientes() + (!an.turnos ? '<p class="modos-sub">Sin desvíos ni modificaciones en los turnos cerrados del mes.</p>' : `<p class="modos-sub">Turnos cerrados con desvío o con modificación del plan, según la causa y el sector registrados (las pruebas no se consideran). La participación (%) es por turnos. Total: <b>${fmtTurnos(an.turnos)} turnos</b>.</p>${tabla('Por motivo', an.motivos, '')}${tabla('Por sector responsable', an.sectores, 'sec')}${cruce}`);
             document.getElementById('causasModal').classList.add('open');
         }
         function cerrarCausas() { document.getElementById('causasModal').classList.remove('open'); }
@@ -3417,11 +3412,10 @@
             if (!n) return '';
             if (total < 0.005) return '<div class="kpi-infl"><span class="ki-tit">Influencia en el desvío</span><span class="ki-nada">Sin desvío en los turnos evaluados</span></div>';
             const pc = Math.round(com / total * 100), pp = 100 - pc;
-            const pts = v => (v / n * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 });
             return `<div class="kpi-infl" title="El desvío es lo que le falta al cumplimiento para llegar a 100%. Se atribuye a Comercial cuando el turno cambió por un pedido de Comercial después de finalizar el plan, o su justificación es “Cambio de prioridad comercial”; el resto es de Producción.">
-                <span class="ki-tit">Influencia en el desvío <b>−${pts(total)} pts</b></span>
+                <span class="ki-tit">Influencia en el desvío</span>
                 <div class="ki-bar"><span class="ki-com" style="width:${pc}%"></span><span class="ki-prod" style="width:${pp}%"></span></div>
-                <div class="ki-det"><span><i class="ki-dot com"></i>💼 Comercial <b>${pc}%</b> <small>(−${pts(com)} pts)</small></span><span><i class="ki-dot prod"></i>🏭 Producción <b>${pp}%</b> <small>(−${pts(prod)} pts)</small></span></div>
+                <div class="ki-det"><span><i class="ki-dot com"></i>💼 Comercial <b>${pc}%</b></span><span><i class="ki-dot prod"></i>🏭 Producción <b>${pp}%</b></span></div>
             </div>`;
         }
 
@@ -4417,9 +4411,10 @@
                 TURNOS.forEach(t => {
                     const k = key(ds, t);
                     const pasado = estadoTurno(ds, t) === 'pasado';
-                    const tpo = currentView === 'cumpl' && fuenteActual() === 'obj' ? tnPlanTurno(k, 'obj') : null;
-                    const seq = tpo ? tpo.partes.map(x => x.t) : getProdSeq(planData[k]);
-                    const hs = tpo ? tpo.partes.map(x => x.h) : durSeq(planData[k]);
+                    const tpo = currentView === 'cumpl' ? tnPlanTurno(k, 'obj') : null;
+                    const pdT = currentView === 'cumpl' ? (planTn || planData) : planData;
+                    const seq = tpo ? tpo.partes.map(x => x.t) : getProdSeq(pdT[k]);
+                    const hs = tpo ? tpo.partes.map(x => x.h) : durSeq(pdT[k]);
                     const hTot = hs.reduce((a, b) => a + b, 0) || 1;
                     if (seq.length) turnosPlan += Math.min(HORAS_TURNO, hs.reduce((a, b) => a + b, 0)) / HORAS_TURNO;
                     seq.forEach((m, i) => {
@@ -4518,7 +4513,7 @@
                 const pctPr = pruebasEval > 0 ? Math.round(pruebasHechas / pruebasEval * 100) : null;
                 const pctTn = res.planComp > 0 ? Math.round(res.realTotal / res.planComp * 100) : null;
                 h += `<div class="kpi-card kpi-main" style="--kc:${colorPct(pct)}"><div class="kpi-label">🏭 Cumplimiento de planificación</div><div class="kpi-value">${pct}%</div><div class="kpi-ring"><span style="width:${pct}%"></span></div><div class="kpi-sub" title="Turnos planificados ya cerrados, evaluados contra el plan (los turnos cortos cuentan según sus horas). Trabajados: turnos con producción real, según las horas de Bal-Paradas (igual que la fila T. acum. del calendario).">Promedio de ${fmtTurnos(nEval)} turnos planificados cerrados${ultCerr ? ` (hasta ${ultCerr})` : ''} · ${fmtTurnos(tTrab)} trabajados<br>✅ ${fmtTurnos(nCump)} · ⚠️ ${fmtTurnos(nParc)} · ❌ ${fmtTurnos(nDesv)}${nNoPlan ? ` · ➕ ${nNoPlan} sin plan` : ''}</div>${htmlInfluencia(perdCom, perdProd, nEval)}</div>`;
-                h += `<div class="kpi-card" style="${pctTn === null ? '' : `--kc:${colorPct(pctTn)}`}"><div class="kpi-label">🎯 Tn real vs ${fuenteActual() === 'obj' ? 'objetivo' : 'plan'}</div><div class="kpi-value">${pctTn === null ? '–' : pctTn + '%'}</div><div class="kpi-sub">${fmtTn0(res.realTotal)} de ${fmtTn0(res.planComp)} Tn a la fecha</div></div>`;
+                h += `<div class="kpi-card" style="${pctTn === null ? '' : `--kc:${colorPct(pctTn)}`}"><div class="kpi-label">🎯 Tn real vs ${fuenteActual() === 'obj' ? 'objetivo' : 'plan'}</div><div class="kpi-value">${pctTn === null ? '–' : pctTn + '%'}</div><div class="kpi-sub">${fmtTn0(res.realTotal)} de ${fmtTn0(res.planComp)} Tn a la fecha${Math.abs(res.planTotal - res.planComp) >= 1 ? ` · plan del mes ${fmtTn0(res.planTotal)} Tn` : ''}<br><small>Objetivo = plan vigente (igual que Planificación)</small></div></div>`;
                 h += `<div class="kpi-card" style="${pctPr === null ? '' : `--kc:${colorPct(pctPr)}`}"><div class="kpi-label">🔬 Cumplimiento de pruebas</div><div class="kpi-value">${pctPr === null ? '–' : pctPr + '%'}</div><div class="kpi-sub">${pruebasHechas} de ${pruebasEval} evaluadas · ${pruebasMes} plan. · ±${TOLERANCIA_PRUEBA_DIAS} días</div></div>`;
                 h += htmlDisponibilidad(daysInMonth, year, month, colorPct);
                 const causas = htmlCausas(analisisCausas(year, month), nEval);
@@ -5205,14 +5200,13 @@
             L.push('   Cálculo: promedio del puntaje de cada turno cerrado = tipos planificados que se produjeron / (tipos planificados + tipos no planificados).');
             L.push(`   Lectura: ${lecturaProd}`);
             if (anCausas.turnos) {
-                const pp = v => (v / Math.max(1, nEval) * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 });
                 L.push('   Causas de desvío (turnos cerrados con desvío o modificación del plan, según sector y motivo registrados):');
-                anCausas.motivos.forEach(c => L.push(`      Motivo · ${c.nombre}: ${Math.round(c.pct * 100)}% (${fmtTurnos(c.turnos)} turnos, −${pp(c.perd)} pts)`));
-                anCausas.sectores.forEach(c => L.push(`      Sector · ${c.nombre}: ${Math.round(c.pct * 100)}% (${fmtTurnos(c.turnos)} turnos, −${pp(c.perd)} pts)`));
+                anCausas.motivos.forEach(c => L.push(`      Motivo · ${c.nombre}: ${Math.round(c.pct * 100)}% (${fmtTurnos(c.turnos)} turnos)`));
+                anCausas.sectores.forEach(c => L.push(`      Sector · ${c.nombre}: ${Math.round(c.pct * 100)}% (${fmtTurnos(c.turnos)} turnos)`));
             }
             if (nEval) {
                 const tot = perdCom + perdProd, pp = v => (v / nEval * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 });
-                L.push(`   Influencia en el desvío: ${tot < 0.005 ? 'sin desvío en los turnos evaluados.' : `−${pp(tot)} pts en total · Comercial ${Math.round(perdCom / tot * 100)}% (−${pp(perdCom)} pts) · Producción ${Math.round(perdProd / tot * 100)}% (−${pp(perdProd)} pts).`}`);
+                L.push(`   Influencia en el desvío: ${tot < 0.005 ? 'sin desvío en los turnos evaluados.' : `Comercial ${Math.round(perdCom / tot * 100)}% · Producción ${Math.round(perdProd / tot * 100)}%.`}`);
                 L.push('   Se atribuye a Comercial el desvío de turnos cambiados por un pedido de Comercial luego de finalizar el plan o justificados como "Cambio de prioridad comercial"; el resto a Producción.');
             }
             L.push(`Toneladas reales vs objetivo ...... ${pct(realAc, objAc)}  (${fmtTn0(realAc)} Tn reales de ${fmtTn0(objAc)} Tn de objetivo a la fecha)`);
@@ -7010,7 +7004,7 @@
         }
 
         let planBase = {};
-        let planObjetivo = null;
+        let planObjetivo = null, planTn = null;
         let planUltimo = null;
         let hayPrisma = false;
         let hayModif = false;
@@ -7114,13 +7108,14 @@
             const mods = moldesExt.modificaciones;
             const fin = moldesExt.finalizados || new Map();
             postCierre = new Map();
-            if (!planFilas.length) { planData = aplicarModificaciones(planBase, mods); planObjetivo = planData; planUltimo = planData; construirMatchPruebas(); return; }
+            if (!planFilas.length) { planData = aplicarModificaciones(planBase, mods); planObjetivo = planData; planUltimo = planData; planTn = planData; construirMatchPruebas(); return; }
             const base = processData(filasSinModificaciones(planFilas, mods));
             if (!fin.size) {
                 planBase = base;
                 planData = aplicarModificaciones(planBase, mods);
                 planObjetivo = planData;
                 planUltimo = planData;
+                planTn = planData;
                 construirMatchPruebas();
                 return;
             }
@@ -7158,13 +7153,14 @@
             planData = datos;
             planObjetivo = obj;
             planUltimo = vigMods;
+            planTn = vigMods;
             construirMatchPruebas();
         }
 
         function conPlan(datos, fn) {
-            const guardado = planData, guardadoObj = planObjetivo;
-            planData = datos; planObjetivo = datos;
-            try { return fn(); } finally { planData = guardado; planObjetivo = guardadoObj; }
+            const guardado = planData, guardadoObj = planObjetivo, guardadoTn = planTn;
+            planData = datos; planObjetivo = datos; planTn = datos;
+            try { return fn(); } finally { planData = guardado; planObjetivo = guardadoObj; planTn = guardadoTn; }
         }
 
         function mesFinalizado(ds) { return moldesExt.finalizados ? moldesExt.finalizados.get(String(ds).slice(0, 7)) || null : null; }
