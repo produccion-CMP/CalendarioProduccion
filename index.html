@@ -431,6 +431,11 @@
         .tipo-item { background: var(--bg-cell); border-radius: 10px; padding: 10px 12px; border: 1px solid var(--border); }
         .tipo-head { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
         .tipo-chip { width: 12px; height: 12px; border-radius: 4px; flex: 0 0 auto; }
+        .tipo-foto { width: 34px; height: 26px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-bottom: 3px solid var(--c); border-radius: 4px; }
+        .tipo-foto img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35)); }
+        .tipo-foto.sin { width: 12px; height: 12px; border: 0; background: var(--c); }
+        .mini-chip.con-foto { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-cell); color: var(--text-main); border: 1px solid var(--border); border-left: 4px solid var(--c); padding: 3px 9px 3px 4px; }
+        .mini-chip.con-foto .tipo-foto { width: 28px; height: 20px; border-bottom: 0; }
         .tipo-pct { margin-left: auto; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
         .tipo-val { font-size: 1.3rem; font-weight: 800; margin: 4px 0; }
         .tipo-val small { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
@@ -883,7 +888,7 @@
         .g-hit { fill: transparent; }
         .g-hit:hover { fill: rgba(127,127,127,0.12); }
         .at-lista { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
-        .at-fila { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto 46px; align-items: center; gap: 10px; font-size: 0.82rem; }
+        .at-fila { display: grid; grid-template-columns: 124px minmax(0, 1fr) auto 46px; align-items: center; gap: 10px; font-size: 0.82rem; }
         .at-nom { display: flex; align-items: center; gap: 6px; font-weight: 800; }
         .at-bar { position: relative; height: 10px; border-radius: 5px; background: rgba(127,127,127,0.18); }
         .at-bar span { display: block; height: 100%; border-radius: 5px; transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -910,7 +915,7 @@
 
         @media screen and (max-width: 768px) {
             .analisis-info { grid-template-columns: 1fr; }
-            .at-fila { grid-template-columns: 64px minmax(0, 1fr) 40px; }
+            .at-fila { grid-template-columns: 104px minmax(0, 1fr) 40px; }
             .at-val { grid-column: 2 / -1; grid-row: 2; }
             .desv-tabla thead { display: none; }
             .desv-tabla tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
@@ -1436,7 +1441,8 @@
         .gh-lado { flex: 0 0 74px; display: flex; flex-direction: column; border-right: 1px solid var(--border); background: var(--bg-card); z-index: 2; }
         .gh-lado > div { display: flex; align-items: center; justify-content: center; font-size: 0.66rem; font-weight: 900; letter-spacing: 0.5px; text-align: center; }
         .gh-l-cab { height: 58px; color: var(--text-muted); } .gh-l-plan { height: 64px; color: var(--text-main); border-top: 1px solid var(--border); }
-        .gh-l-est { height: 22px; color: var(--text-muted); font-size: 0.58rem !important; } .gh-l-real { height: 64px; color: var(--accent-light); border-bottom: 0; }
+        .gh-l-real { height: 64px; color: var(--accent-light); border-top: 1px solid var(--border); }
+        .gh-l-cum { height: 40px; color: var(--text-main); font-size: 0.58rem !important; border-top: 1px solid var(--border); }
         .gh-l-jus { height: 28px; color: var(--text-muted); font-size: 0.56rem !important; border-top: 1px solid var(--border); }
         .gh-jus { top: 208px; height: 28px; border-top: 1px solid var(--border); }
         .gh-jb { position: absolute; top: 4px; bottom: 4px; border-radius: 6px; display: flex; align-items: center; padding: 0 8px; gap: 4px; overflow: hidden; font-size: 0.66rem; font-weight: 800; white-space: nowrap; border: 1px solid; }
@@ -1450,10 +1456,22 @@
         .gh-jb.pend { border-color: rgba(255,69,58,0.8); border-style: dashed; background: rgba(255,69,58,0.08); color: #ff6961; }
         .gh-jb.par { border-color: rgba(255,159,10,0.8); border-style: dashed; background: rgba(255,159,10,0.08); color: var(--orange); }
         .gh-jb:hover { filter: brightness(1.25); box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
-        .gh-jb.flash, .gh-st.flash { animation: ghFlash 1.4s ease 2; }
+        .gh-jb.flash, .gh-st.flash, .gh-cb.flash { animation: ghFlash 1.4s ease 2; }
+        .gh-cb { position: absolute; top: 6px; bottom: 6px; border-radius: 8px; display: flex; align-items: center; padding: 0 10px; overflow: hidden; font-size: 0.7rem; font-weight: 800; white-space: nowrap; cursor: pointer; transition: filter 0.15s, box-shadow 0.15s; }
+        .gh-cb > span { position: relative; z-index: 1; text-overflow: ellipsis; overflow: hidden; }
+        .gh-cb:hover { filter: brightness(1.15); box-shadow: 0 0 0 2px rgba(255,255,255,0.3); z-index: 3; }
+        .gh-cb.ok { background: linear-gradient(to bottom, rgba(48,209,88,0.85), rgba(36,170,70,0.85)); color: #052e12; }
+        .gh-cb.des { z-index: 2; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+        .gh-cb.des.pend { background: repeating-linear-gradient(135deg, #e5352b 0 8px, #c92a21 8px 16px); outline: 2px dashed rgba(255,255,255,0.55); outline-offset: -3px; }
+        .gh-cb.des.par { background: linear-gradient(to right, #ff9f0a, #e08600); color: #2a1700; }
+        .gh-cb.des.jus { background: linear-gradient(to right, #7d5cf0, #5e5ce6); }
+        .gh-cb.solo { background: transparent; cursor: default; padding: 0; }
+        .gh-com { position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 2; border: 0; background: rgba(255,255,255,0.92); border-radius: 50%; width: 22px; height: 22px; font-size: 0.72rem; line-height: 22px; padding: 0; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+        .gh-com:hover { transform: translate(-50%, -50%) scale(1.15); }
+        .gh-ley i.jus { background: #6f5ceb; }
         @keyframes ghFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,214,10,0); } 40% { box-shadow: 0 0 0 4px rgba(255,214,10,0.9); } }
         .gh-scroll { flex: 1; overflow-x: auto; overflow-y: hidden; scroll-behavior: auto; }
-        .gh-lienzo { position: relative; height: 236px; background-image: repeating-linear-gradient(to right, rgba(255,255,255,0.09) 0 1px, transparent 1px calc(var(--z) * 8)), repeating-linear-gradient(to right, rgba(255,255,255,0.03) 0 1px, transparent 1px var(--z)); }
+        .gh-lienzo { position: relative; height: 226px; background-image: repeating-linear-gradient(to right, rgba(255,255,255,0.09) 0 1px, transparent 1px calc(var(--z) * 8)), repeating-linear-gradient(to right, rgba(255,255,255,0.03) 0 1px, transparent 1px var(--z)); }
         .gh-bandas { position: absolute; inset: 0; pointer-events: none; }
         .gh-banda { position: absolute; top: 0; bottom: 0; border-left: 3px solid rgba(255,255,255,0.5); }
         .gh-banda.par { background: rgba(255,255,255,0.035); }
@@ -1470,7 +1488,7 @@
         .gh-t.t1 { border-left: 0; }
         .gh-t i { position: absolute; bottom: 2px; font-style: normal; font-size: 0.52rem; font-weight: 700; color: var(--text-muted); opacity: 0.75; line-height: 1; transform: translateX(-50%); }
         .gh-fila { position: absolute; left: 0; right: 0; }
-        .gh-plan { top: 58px; height: 64px; } .gh-est { top: 122px; height: 22px; } .gh-real { top: 144px; height: 64px; }
+        .gh-plan { top: 58px; height: 64px; } .gh-real { top: 122px; height: 64px; border-top: 1px solid var(--border); } .gh-cum { top: 186px; height: 40px; border-top: 1px solid var(--border); }
         .gh-real { background: repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 6px, transparent 6px 12px); }
         .gh-seg { position: absolute; top: 8px; bottom: 8px; border-radius: 7px; display: flex; align-items: center; gap: 5px; padding: 0 6px; overflow: hidden; white-space: nowrap; font-size: 0.72rem; cursor: pointer; }
         .gh-seg img { width: 24px; height: 24px; object-fit: contain; flex: 0 0 auto; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
@@ -1740,7 +1758,7 @@
         body.printing .g-plan { stroke: #555; } body.printing .g-grid { stroke: #bbb; opacity: 1; }
         body.printing .g-hoy { stroke: #000; } body.printing .g-hoytxt { fill: #000; }
         body.printing .at-lista { gap: 7px; }
-        body.printing .at-fila { font-size: 0.68rem; grid-template-columns: 70px minmax(0,1fr) auto 40px; gap: 8px; }
+        body.printing .at-fila { font-size: 0.68rem; grid-template-columns: 110px minmax(0,1fr) auto 40px; gap: 8px; }
         body.printing .at-bar { height: 8px; border: 1px solid #999; }
         body.printing .at-bar span { transition: none; }
         body.printing .desvios-info, body.printing .pruebas-info { margin-top: 10px; }
@@ -2339,6 +2357,7 @@
         function getBaseName(molde) { return String(molde).split(' (')[0].trim().split(/[xX]/)[0].trim(); }
         function getMoldNumber(molde) { const m = String(molde).match(/\((\d+)\)/); return m ? parseInt(m[1]) : 1; }
         function getImageSrc(base) { return `${IMG_PATH}${base}.png`; }
+        function fotoTipo(nombre, color) { return `<span class="tipo-foto" style="--c:${color}"><img src="${getImageSrc(getTipo(nombre))}" alt="" loading="lazy" onerror="this.parentNode.classList.add('sin'); this.remove()"></span>`; }
         function getTipo(nombre) { return String(nombre).split(' (')[0].trim().split(/\s+/)[0].split(/[xX]/)[0].toUpperCase(); }
         function escAttr(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
         function sumarDias(ds, n) { const d = new Date(ds + 'T00:00:00'); d.setDate(d.getDate() + n); return formatYYYYMMDD(d); }
@@ -2957,6 +2976,50 @@
             });
             return h;
         }
+        function ghCumplimiento(dias, z, off) {
+            if (!dias.length) return '';
+            const idx = new Map(dias.map((d, i) => [d, i]));
+            const xDe = k => { const i = idx.get(k.slice(0, 10)); return i === undefined ? null : i * 24 + off[k.slice(-2)]; };
+            const ocupado = new Set();
+            let h = '';
+            const coment = k => moldesExt.coment.get(k);
+            const iconos = (keys, x0) => keys.filter(k => coment(k)).map(k => `<button class="gh-com" style="left:${((xDe(k) - x0 + 4) * z).toFixed(1)}px" title="${escAttr('💬 ' + fechaCorta(k.slice(0, 10)) + ' ' + k.slice(-2) + ': ' + (coment(k).detalle || ''))}" onclick="event.stopPropagation(); abrirGantt('${k.slice(0, 10)}')">💬</button>`).join('');
+            desviosMes.lista.forEach(e => {
+                const pts = e.keys.map(k => ({ k, x: xDe(k) })).filter(p => p.x !== null);
+                if (!pts.length) return;
+                const x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)) + 8;
+                const todas = [];
+                for (let x = x0; x < x1; x += 8) { const di = Math.floor(x / 24), t = TURNOS[(x % 24) / 8]; const k = key(dias[di], t); todas.push(k); ocupado.add(k); }
+                const j = e.just;
+                const pend = e.pendientes.length;
+                const est = pend ? (pend < e.turnos ? 'par' : 'pend') : 'jus';
+                const peor = { desvio: 'Desvío', parcial: 'Parcial', noplan: 'Sin plan' }[e.status] || 'Desvío';
+                const txt = pend ? `⚠ Sin justificar · ${peor}${e.turnos > 1 ? ` · ${pend === e.turnos ? e.turnos : pend + '/' + e.turnos} turnos` : ''}` : `📝 ${j ? j.motivo : 'Justificado por turno'}`;
+                const w = (x1 - x0) * z;
+                const kClic = e.pendientes[0] || e.k;
+                const tip = `${pend ? '⚠ Falta justificar · clic para justificar' + (modo === 'produccion' ? '' : ' (pide ingresar como Producción)') : '📝 Clic para ver o editar la justificación'}\nBloque real: ${textoBloqueReal(e)}\nTurnos con desvío: ${e.keys.map(k => { const ev = evaluarProduccion(k.slice(0, 10), k.slice(-2)); return fechaCorta(k.slice(0, 10)) + ' ' + k.slice(-2) + ' (' + ev.msg + ')'; }).join(', ')}\nPlan: ${e.plan}\nReal: ${e.real}${j ? `\nJustificación: ${j.motivo}${j.sector ? ' · ' + j.sector : ''}${j.detalle ? ' – ' + j.detalle : ''}` : ''}`;
+                h += `<div class="gh-cb des ${est}" data-jk="${e.k}" data-keys="${e.keys.join(' ')}" style="left:${(x0 * z).toFixed(1)}px;width:${Math.max(4, w).toFixed(1)}px" title="${escAttr(tip)}" onclick="justificarDesdeGantt('${kClic}')" role="button" tabindex="0">${w > 70 ? `<span>${escAttr(txt)}</span>` : `<span>${pend ? '⚠' : '📝'}</span>`}${iconos(todas, x0)}</div>`;
+            });
+            let run = null;
+            const cerrar = () => {
+                if (!run) return;
+                const w = (run.x1 - run.x0) * z;
+                const com = run.keys.filter(k => coment(k)).length;
+                h += `<div class="gh-cb ok" style="left:${(run.x0 * z).toFixed(1)}px;width:${Math.max(4, w).toFixed(1)}px" title="${escAttr(`✅ Cumplido · ${fechaCorta(run.keys[0].slice(0, 10))} ${run.keys[0].slice(-2)} → ${fechaCorta(run.keys[run.keys.length - 1].slice(0, 10))} ${run.keys[run.keys.length - 1].slice(-2)} (${run.keys.length} turno${run.keys.length > 1 ? 's' : ''})${com ? `\n💬 ${com} comentario${com > 1 ? 's' : ''}` : ''}\nClic para ver el día`)}" onclick="abrirGantt('${run.keys[0].slice(0, 10)}')">${w > 70 ? '<span>✓ Cumplido</span>' : ''}${iconos(run.keys, run.x0)}</div>`;
+                run = null;
+            };
+            dias.forEach((ds, i) => TURNOS.forEach(t => {
+                const k = key(ds, t);
+                if (estadoTurno(ds, t) !== 'pasado' || ocupado.has(k)) { cerrar(); return; }
+                const ev = evaluarProduccion(ds, t);
+                if (ev.status !== 'cumplido') { cerrar(); if (coment(k)) h += `<div class="gh-cb solo" style="left:${((i * 24 + off[t]) * z).toFixed(1)}px;width:${(8 * z).toFixed(1)}px">${iconos([k], i * 24 + off[t])}</div>`; return; }
+                const x = i * 24 + off[t];
+                if (run && run.x1 === x) { run.x1 = x + 8; run.keys.push(k); }
+                else { cerrar(); run = { x0: x, x1: x + 8, keys: [k] }; }
+            }));
+            cerrar();
+            return h;
+        }
         let accionTrasLogin = null;
         function justificarDesdeGantt(k) {
             if (modo === 'produccion') { abrirJustificacion(k); return; }
@@ -3005,10 +3068,10 @@
                     <label>Hasta <input type="date" id="ghHasta" value="${gh.hasta}" min="${def.min}" max="${def.max}" onchange="ghRango(null, this.value)"></label>
                     <div class="anim-seg gh-rapidos"><button onclick="ghRapido(7)">7 días</button><button onclick="ghRapido(14)">14 días</button><button onclick="ghRapido(0)">Mes a la fecha</button></div>
                     <div class="anim-seg gh-zoom"><button onclick="ghZoomPaso(-1)" title="Alejar">−</button><span>${z} px/h</span><button onclick="ghZoomPaso(1)" title="Acercar">+</button></div>
-                    <div class="gh-ley"><span><i class="gh-ley-plan"></i>Plan</span><span><i class="gh-ley-real"></i>Real</span><span><i class="ok"></i>Cumplió</span><span><i class="par"></i>Parcial</span><span><i class="mal"></i>Desvío</span><span><i class="np"></i>Sin plan</span></div>
+                    <div class="gh-ley"><span><i class="gh-ley-plan"></i>Plan</span><span><i class="gh-ley-real"></i>Real</span><span><i class="ok"></i>Cumplido</span><span><i class="jus"></i>Desvío justificado</span><span><i class="par"></i>Justificado en parte</span><span><i class="mal"></i>Sin justificar</span><span>💬 Comentario</span></div>
                 </div>
                 <div class="gh-cuerpo">
-                    <div class="gh-lado"><div class="gh-l-cab">Día / hora</div><div class="gh-l-plan">PLAN</div><div class="gh-l-est">Resultado</div><div class="gh-l-real">REAL</div><div class="gh-l-jus" title="Justificación de los desvíos por bloque de producción real">JUSTIF.</div></div>
+                    <div class="gh-lado"><div class="gh-l-cab">Día / hora</div><div class="gh-l-plan">PLAN</div><div class="gh-l-real">REAL</div><div class="gh-l-cum" title="Resultado y justificación: verde = cumplido; los desvíos se agrupan por bloque de producción real">CUMPLIM.</div></div>
                     <div class="gh-scroll" id="ghScroll"><div class="gh-lienzo" style="width:${W}px">`;
             html += '<div class="gh-dias">' + dias.map((ds, i) => {
                 const d = new Date(ds + 'T00:00:00'), info = tnDias ? tnDias[ds] : null;
@@ -3018,15 +3081,8 @@
             html += '<div class="gh-bandas">' + dias.map((ds, i) => `<div class="gh-banda${i % 2 ? ' par' : ''}${ds === hoy ? ' hoy' : ''}" style="left:${i * 24 * z}px;width:${24 * z}px"></div>`).join('') + '</div>';
             html += '<div class="gh-horas">' + dias.map((ds, i) => TURNOS.map(t => `<span class="gh-t${t === 'T1' ? ' t1' : ''}" style="left:${(i * 24 + off[t]) * z}px;width:${8 * z}px" title="${t} · ${horaTxt(TURNO_HORARIO[t].ini)} a ${horaTxt(TURNO_HORARIO[t].fin)}">${8 * z >= 30 ? `<b>${horaTxt(TURNO_HORARIO[t].ini)}</b>` : ''}${z >= 9 ? [2, 4, 6].map(h => `<i style="left:${h * z}px">${horaTxt(TURNO_HORARIO[t].ini + h).slice(0, 2)}</i>`).join('') : ''}</span>`).join('')).join('') + '</div>';
             html += '<div class="gh-fila gh-plan">' + ghFusionar(planS).map(sg => ghBarra(sg, z, 'plan')).join('') + pruebas.map(p => `<span class="gh-prueba" style="left:${p.x * z + 2}px" title="${escAttr('Prueba planificada: ' + p.t.moldeCompleto)}">🔬</span>`).join('') + '</div>';
-            const ico = { cumplido: '✓', parcial: '◐', desvio: '✕', noplan: '➕' };
-            html += '<div class="gh-fila gh-est">' + est.map(e => {
-                const j = justDe(e.k, desviosMes.porTurno.get(e.k));
-                const dv = desviosMes.porTurno.get(e.k);
-                const clic = dv && modo === 'produccion' ? `abrirJustificacion('${e.k}')` : `abrirGantt('${e.ds}')`;
-                return `<div class="gh-st st-${e.ev.status}" data-jk="${e.k}" style="left:${e.x * z}px;width:${8 * z}px" title="${escAttr(`${fechaCorta(e.ds)} ${e.t} · ${e.ev.msg || e.ev.status}${j ? `\n📝 ${j.motivo}${j.sector ? ' · ' + j.sector : ''}` : dv ? '\nSin justificar' : ''}${dv && modo === 'produccion' ? '\nClic para justificar' : ''}`)}" onclick="${clic}">${8 * z >= 26 ? ico[e.ev.status] || '' : ''}${j && 8 * z >= 44 ? '<em>💬</em>' : ''}</div>`;
-            }).join('') + '</div>';
             html += '<div class="gh-fila gh-real">' + ghFusionar(realS).map(sg => ghBarra(sg, z, 'real')).join('') + '</div>';
-            html += '<div class="gh-fila gh-jus">' + ghJustificaciones(dias, z, off) + '</div>';
+            html += '<div class="gh-fila gh-cum">' + ghCumplimiento(dias, z, off) + '</div>';
             const iHoy = dias.indexOf(hoy);
             if (iHoy >= 0) { const h0 = new Date(`${hoy}T00:00:00`); h0.setHours(h0.getHours() - 2); const xh = (iHoy * 24 + Math.max(0, Math.min(24, (ahora - h0) / 3600000))) * z; html += `<div class="gh-ahora" style="left:${xh.toFixed(1)}px"><span>${horaTxt(ahora.getHours() + ahora.getMinutes() / 60)}</span></div>`; }
             html += '</div></div></div>';
@@ -3084,14 +3140,29 @@
             return { tn, completo: partes.every(x => x.p), partes, horas: horasPlanTurno(k, datosF), horasReal: horasTurno(k), factor: f, segunReal };
         }
 
+        function pruebasTurno(k) {
+            const tareas = (realData[k] || []).concat(planData[k] || []);
+            const pr = tareas.filter(x => x.tarea === 'Prueba');
+            if (!pr.length) return null;
+            const prodT = getProdSeq(realData[k]);
+            return {
+                catPr: new Set(pr.map(t => claveTipo(categoriaCumpl(t)))), catProd: new Set(prodT.map(t => claveTipo(categoriaCumpl(t)))),
+                molPr: new Set(pr.map(t => t.moldeCompleto)), molProd: new Set(prodT.map(t => t.moldeCompleto))
+            };
+        }
         function tnRealTurno(k) {
+            const pt = pruebasTurno(k);
             if (moldesExt.informe) {
-                const filas = moldesExt.turnosInf.get(k);
+                let filas = moldesExt.turnosInf.get(k);
                 if (!filas || !filas.length) return null;
+                if (pt) filas = filas.filter(f => { const c = claveTipo(f.tipo); return !(pt.catPr.has(c) && !pt.catProd.has(c)); });
+                if (!filas.length) return null;
                 return { tn: filas.reduce((a, f) => a + f.tn, 0), filas };
             }
-            const filas = moldesExt.prod.get(k);
+            let filas = moldesExt.prod.get(k);
             if (!filas || !filas.length) return null;
+            if (pt) filas = filas.filter(f => !(pt.molPr.has(f.molde) && !pt.molProd.has(f.molde)));
+            if (!filas.length) return null;
             return { tn: filas.reduce((a, f) => a + f.tn, 0), filas: filas.map(f => ({ tipo: f.molde, tn: f.tn })) };
         }
 
@@ -3329,7 +3400,7 @@
             const ds = k.slice(0, 10);
             if (ds < gh.desde || ds > gh.hasta) { if (ds < gh.desde) gh.desde = ds; else gh.hasta = ds; gh.scroll = null; renderGantt(); }
             const sc2 = document.getElementById('ghScroll');
-            const el = sc2 && sc2.querySelector(`[data-jk="${k}"]`);
+            const el = sc2 && (sc2.querySelector(`[data-jk="${k}"]`) || sc2.querySelector(`[data-keys~="${k}"]`));
             if (el) { sc2.scrollTo({ left: Math.max(0, el.offsetLeft - sc2.clientWidth / 3), behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
         }
 
@@ -4464,7 +4535,7 @@
                         <div class="tipo-bar"><span class="fill" style="width:${share}%; background:${f.color}"></span></div>
                         <div class="tipo-sub">${turnos.toLocaleString('es-AR', { maximumFractionDigits: 1 })} turnos${modo === 'plan' && f.prom ? ` · ≈${fmtTn0(f.prom.tn)} Tn/turno` : ''}${f.sinProm && modo === 'plan' ? ' · ⚠ sin promedio' : ''}</div>`;
                 }
-                return `<div class="tipo-item"><div class="tipo-head"><span class="tipo-chip" style="background:${f.color}"></span><b>${escAttr(f.nombre)}</b><span class="tipo-pct">${share}%</span></div>${cuerpo}</div>`;
+                return `<div class="tipo-item"><div class="tipo-head">${fotoTipo(f.nombre, f.color)}<b>${escAttr(f.nombre)}</b><span class="tipo-pct">${share}%</span></div>${cuerpo}</div>`;
             }).join('');
             return `<div class="kpi-card kpi-tipos"><div class="kpi-label">${titulo}</div><div class="tipo-grid">${items}</div></div>`;
         }
@@ -4487,7 +4558,7 @@
             } else if (currentView === 'prod') {
                 const prom = res.turnosProd ? res.tnCerrados / res.turnosProd : 0;
                 h += `<div class="kpi-card"><div class="kpi-label">Tn producidas (acum.)</div><div class="kpi-value">${moldesExt.cargado ? fmtTn0(res.realTotal) : '–'}</div><div class="kpi-sub" title="Turnos cerrados con producción, según sus horas (Bal-Paradas). El turno en curso no se cuenta hasta que termina.">${fmtTurnos(res.turnosProd)} turnos cerrados · prom. ${fmtTn0(prom)} Tn/turno</div></div>`;
-                h += `<div class="kpi-card"><div class="kpi-label">Tipos producidos</div><div class="kpi-value">${realTipos.length}</div><div class="mini-chips">${realTipos.map(t => `<span class="mini-chip" style="background:${t.color}; color:${pickTextColor(t.color)}">${escAttr(t.nombre)}</span>`).join('')}</div></div>`;
+                h += `<div class="kpi-card"><div class="kpi-label">Tipos producidos</div><div class="kpi-value">${realTipos.length}</div><div class="mini-chips">${realTipos.map(t => `<span class="mini-chip con-foto" style="--c:${t.color}">${fotoTipo(t.nombre, t.color)}${escAttr(t.nombre)}</span>`).join('')}</div></div>`;
                 h += tarjetaTipos('Tn producidas por tipo de ladrillo', realTipos, 'prod');
             } else {
                 let tTrab = 0, sumScore = 0, nEval = 0, nCump = 0, nParc = 0, nDesv = 0, nNoPlan = 0, pruebasEval = 0, pruebasHechas = 0, pruebasMes = 0, perdCom = 0, perdProd = 0, ultCerr = '';
@@ -4641,7 +4712,7 @@
             for (let d = 1; d <= dias; d++) {
                 const ds = formatYYYYMMDD(new Date(year, month, d));
                 const i = tnDias[ds];
-                pts.push({ d, ds, plan: i.acPlan, real: ds <= hoy ? i.acReal : null, planComp: i.acPlanComp, dia: i });
+                pts.push({ d, ds, plan: currentView === 'cumpl' ? i.acObj : i.acPlan, real: ds <= hoy ? i.acReal : null, planComp: i.acPlanComp, dia: i });
             }
             const reales = pts.filter(p => p.real !== null && (p.dia.conReal || p.ds < hoy));
             const maxY = Math.max(1, ...pts.map(p => p.plan), ...reales.map(p => p.real)) * 1.06;
@@ -4671,7 +4742,7 @@
             const hayMods = fuenteActual() === 'obj' && moldesExt.modificaciones.some(m => m.fi.slice(0, 7) <= mesClave() && m.ff.slice(0, 7) >= mesClave());
             if (hayMods) {
                 const base = conPlan(planBase, () => calcularTnDias(year, month));
-                const op = pts.map(p => ({ d: p.d, v: base[p.ds].acPlan }));
+                const op = pts.map(p => ({ d: p.d, v: currentView === 'cumpl' ? base[p.ds].acObj : base[p.ds].acPlan }));
                 const uo = op[op.length - 1];
                 if (Math.abs(uo.v - planPts[planPts.length - 1].v) >= 1) {
                     svg += `<path d="${linea(op)}" class="g-orig"/>`;
@@ -4710,7 +4781,7 @@
                 const avance = f.plan > 0 ? Math.min(100, f.real / f.plan * 100) : 100;
                 const marca = f.plan > 0 ? Math.min(100, f.planComp / f.plan * 100) : 0;
                 return `<div class="at-fila">
-                    <div class="at-nom"><span class="tipo-chip" style="background:${f.color}"></span>${escAttr(f.nombre)}</div>
+                    <div class="at-nom">${fotoTipo(f.nombre, f.color)}${escAttr(f.nombre)}</div>
                     <div class="at-bar"><span style="width:${avance.toFixed(1)}%; background:${f.color}"></span>${f.plan > 0 ? `<i style="left:${marca.toFixed(1)}%"></i>` : ''}</div>
                     <div class="at-val"><b>${fmtTn0(f.real)}</b> / ${f.plan > 0 ? fmtTn0(f.plan) : '–'} Tn</div>
                     <div class="at-pct ${claseRatio(r)}">${r === null ? (f.plan > 0 ? '–' : 'sin plan') : Math.round(r * 100) + '%'}</div>
