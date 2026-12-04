@@ -257,20 +257,20 @@
                 <button class="option-btn" onclick="selectTarea('Prueba')">🔬 Prueba<small class="ob-sub">Prueba de molde</small></button>
             </div>
             <button class="option-btn mod-btn" onclick="iniciarModificacion()"><span class="mb-ico">✏️</span><span><b>Modificar plan</b><small>Quitar, agregar o cambiar producción en turnos ya planificados · con justificación</small></span></button>
-            <button class="option-btn mod-btn fin-btn" onclick="iniciarFinalizar()"><span class="mb-ico">🏁</span><span><b>Finalizar planificación del mes</b><small id="finEstadoBtn">Congela el plan inicial y avisa por mail</small></span></button>
+            <button class="option-btn mod-btn fin-btn" onclick="iniciarFinalizar()"><span class="mb-ico">📨</span><span><b>Solicitar validación a Comercial</b><small id="finEstadoBtn">Comercial valida, pide modificar o rechaza el plan · se envía solo cada 3 días</small></span></button>
             <div id="necPanel"></div>
         </div>
 
         <div id="step-finalizar" class="step">
-            <div class="header-status"><span>Finalizar planificación</span> <button class="secondary-btn-small" onclick="retroceder()">Atrás</button></div>
-            <h2>🏁 Finalizar el mes</h2>
-            <p class="sub">Al finalizar, el plan cargado hasta ahora queda como <b>plan inicial</b>. Lo que se planifique o modifique después se informa a los supervisores (mail y ⟲ en el calendario), pero el cumplimiento se mide contra el plan inicial.</p>
+            <div class="header-status"><span>Validación del plan</span> <button class="secondary-btn-small" onclick="retroceder()">Atrás</button></div>
+            <h2>📨 Solicitar validación a Comercial</h2>
+            <p class="sub">Comercial recibe por mail el plan del mes para <b>validarlo</b>, <b>pedir una modificación</b> o <b>rechazarlo</b>. La solicitud se envía sola cada 3 días; acá podés mandarla ahora. Mientras el plan no esté validado, los cambios no cuentan como incumplimiento. Una vez validado, los cambios sobre esos turnos cuentan como desvío hasta que Comercial valide de nuevo.</p>
             <label class="ma-lbl" for="fnMes">Mes</label>
             <select id="fnMes" class="ma-input" onchange="renderFinalizar()"></select>
             <div class="mr-resumen" id="fnResumen"></div>
-            <label class="ma-lbl" for="fnComent">Comentario para el mail (opcional)</label>
-            <textarea id="fnComent" class="ma-input" maxlength="1000" rows="3" placeholder="Ej.: se prioriza H12 la primera quincena por pedido de Comercial"></textarea>
-            <button class="primary-btn" id="fnGuardar" onclick="finalizarMes()">Finalizar y notificar</button>
+            <label class="ma-lbl" for="fnComent">Comentario para Comercial (opcional)</label>
+            <textarea id="fnComent" class="ma-input" maxlength="1000" rows="3" placeholder="Ej.: se adelantó H12 por falta de arcilla para P18"></textarea>
+            <button class="primary-btn" id="fnGuardar" onclick="finalizarMes()">Enviar solicitud</button>
             <div id="fnMsg" class="feedback error"></div>
         </div>
 
@@ -950,7 +950,7 @@
                 if (finR.length) {
                     if (cp.hidden) { llenarCausa('rsSector', 'rsMotivo'); document.getElementById('rsObs').value = ''; }
                     cp.hidden = false;
-                    document.getElementById('causaPlanTxt').textContent = `🏁 ${finR.map(nombreMesAdmin).join(', ')} ya tiene la planificación finalizada: este plan sólo informa con qué molde se trabajará; si difiere del plan inicial, cuenta como desvío. Indicá sector responsable y motivo (se avisará por mail).`;
+                    document.getElementById('causaPlanTxt').textContent = `✔ ${finR.map(nombreMesAdmin).join(', ')} ya tiene el plan validado por Comercial: si este plan cambia turnos validados y Comercial no lo valida antes del turno, cuenta como desvío. Podés indicar sector responsable y motivo (opcional).`;
                 } else cp.hidden = true;
                 html += `<br><strong>🗂 Registros a crear (${segs.length}):</strong><div class="seg-lista">${segs.map(s => `<div class="seg"><span>${textoSeg(s)}</span><small>${s.n} turno${s.n > 1 ? 's' : ''}${s.horas < 8 ? ` · ${fmt1(s.horas)} h c/u` : ''}</small></div>`).join('')}</div>`;
                 const n = segs.reduce((a, s) => a + s.n * s.horas / 8, 0);
@@ -981,8 +981,8 @@
             let causa = null;
             if (!document.getElementById('causaPlan').hidden && state.tarea === 'Producción') {
                 causa = { sector: document.getElementById('rsSector').value, motivo: document.getElementById('rsMotivo').value, observacion: document.getElementById('rsObs').value.trim() };
-                if (!causa.sector) { document.getElementById('submitMsg').textContent = 'Elegí el sector responsable.'; return; }
-                if (!causa.motivo) { document.getElementById('submitMsg').textContent = 'Elegí el motivo.'; return; }
+                if (!causa.sector && !causa.motivo) causa = null;
+                else if (!causa.sector || !causa.motivo) { document.getElementById('submitMsg').textContent = 'Completá sector y motivo, o dejá ambos vacíos.'; return; }
             }
             const btn = document.getElementById('btnSubmit');
             const msg = document.getElementById('submitMsg');
@@ -1003,7 +1003,7 @@
             const detalle = segs.length > 1 || err ? `<div class="seg-lista">${segs.map((s, i) => { const j = res[i]; const c = !j ? 'err' : j.result === 'success' ? 'ok' : j.result === 'duplicate' ? 'dup' : 'err'; return `<div class="seg ${c}"><span>${textoSeg(s)}</span><small>${!j ? 'No enviado' : j.result === 'success' ? 'Registrado' : j.result === 'duplicate' ? 'Ya existía' : (j.message || 'Error')}</small></div>`; }).join('')}</div>` : '';
             const mailPost = res.find(j => j && j.mail);
             const finSeg = [...new Set(segs.flatMap(sg => [sg.desde.ds.slice(0, 7), sg.hasta.ds.slice(0, 7)]))].filter(m => finalizacion(m));
-            const notaFin = finSeg.length ? `<p class="mr-info">🏁 ${finSeg.map(nombreMesAdmin).join(', ')} ya estaba finalizado: este plan se informa a los supervisores, pero el cumplimiento se mide contra el plan inicial.</p>${mailPost ? textoMail(mailPost.mail) : ''}` : '';
+            const notaFin = finSeg.length ? `<p class="mr-info">🏁 ${finSeg.map(nombreMesAdmin).join(', ')} ya tenía el plan validado por Comercial: los cambios sobre turnos validados cuentan como desvío hasta la próxima validación.</p>${mailPost ? textoMail(mailPost.mail) : ''}` : '';
             if (!err && ok) mostrarModal('success', state.tarea === 'Prueba' ? 'Prueba Registrada' : 'Planificación Registrada', `<p>Se ingresó ${state.moldeCompleto}${segs.length > 1 ? ` en ${ok} tramo${ok > 1 ? 's' : ''}` : ''}${dup ? ` (${dup} ya existía${dup > 1 ? 'n' : ''})` : ''}.</p>${detalle}${notaFin}`);
             else if (!err && dup) mostrarModal('warning', 'Registro ya existente', `<p>${res.find(j => j.result === 'duplicate').message || 'Esta planificación ya estaba cargada. No se duplicó.'}</p>${detalle}`);
             else mostrarModal('error', ok ? 'Registro incompleto' : 'Error en el Registro', `<p>${(res.find(j => j.result === 'error') || {}).message || 'La contraseña o los parámetros son inválidos.'}</p>${detalle}`);
@@ -1237,7 +1237,7 @@
             const pasados = mod.keys.filter(k => k.slice(0, 10) < hoy).length;
             const modif = mod.keys.filter(k => marcas.has(k)).length;
             const finRango = [...new Set(mod.keys.map(k => k.slice(0, 7)))].filter(m => finalizacion(m));
-            res.innerHTML = (finRango.length ? `<div class="mr-info">🏁 ${finRango.map(nombreMesAdmin).join(', ')} ya tiene la planificación finalizada: el cambio se informa y cuenta como desvío del plan inicial (salvo quitar turnos marcando “No cuenta para el objetivo”).</div>` : '') + `<b>${mod.keys.length}</b> turno${mod.keys.length > 1 ? 's' : ''} (≈${fmt1(mod.keys.length / 3)} días) · con producción: <b>${conProd.length}</b> · vacíos: <b>${mod.keys.length - conProd.length}</b>${cuenta.size ? `<br>Plan vigente: ${[...cuenta].map(([m, n]) => `${m} ×${n}`).join(' · ')}` : ''}${modif ? `<br>✏️ ${modif} turno${modif > 1 ? 's' : ''} ya fueron modificados antes.` : ''}${pasados && !finRango.length ? `<div class="mr-aviso">⚠ ${pasados} turno${pasados > 1 ? 's' : ''} ya pasaron: la modificación cambia su objetivo.</div>` : ''}`;
+            res.innerHTML = (finRango.length ? `<div class="mr-info">✔ ${finRango.map(nombreMesAdmin).join(', ')} tiene el plan validado por Comercial: si Comercial no valida el cambio antes del turno, cuenta como desvío del plan validado (salvo quitar turnos marcando “No cuenta para el objetivo”).</div>` : '') + `<b>${mod.keys.length}</b> turno${mod.keys.length > 1 ? 's' : ''} (≈${fmt1(mod.keys.length / 3)} días) · con producción: <b>${conProd.length}</b> · vacíos: <b>${mod.keys.length - conProd.length}</b>${cuenta.size ? `<br>Plan vigente: ${[...cuenta].map(([m, n]) => `${m} ×${n}`).join(' · ')}` : ''}${modif ? `<br>✏️ ${modif} turno${modif > 1 ? 's' : ''} ya fueron modificados antes.` : ''}${pasados && !finRango.length ? `<div class="mr-aviso">⚠ ${pasados} turno${pasados > 1 ? 's' : ''} ya pasaron: la modificación cambia su objetivo.</div>` : ''}`;
             if (mod.hi || mod.hf) res.innerHTML += `<div class="mr-nota">⏱ Cambio ${mod.hi ? 'desde las ' + mod.hi : 'desde el inicio del turno'} ${mod.hf ? 'hasta las ' + mod.hf : 'hasta el fin del turno'}: en el resto del primer y del último turno se mantiene el molde que ya estaba planificado (no aplica a "Cambiar horas").</div>`;
             btn.disabled = false;
             renderTrail();
@@ -1327,7 +1327,7 @@
             const fin = congelado ? (excluir ? (quitar ? 0 : despues) : antes) : despues;
             const dif = fin - antes;
             const nota = congelado
-                ? (excluir ? (quitar ? 'Mes finalizado: estos turnos se quitan del objetivo y no se evalúan.' : 'Mes finalizado: el objetivo de estos turnos pasa a ser proporcional a las horas elegidas.') : 'Mes finalizado: el objetivo no cambia. Lo nuevo se informa a los supervisores y el cumplimiento se mide contra el plan inicial.')
+                ? (excluir ? (quitar ? 'Plan validado: estos turnos se quitan del objetivo y no se evalúan.' : 'Plan validado: el objetivo de estos turnos pasa a ser proporcional a las horas elegidas.') : 'Plan validado: el objetivo no cambia hasta que Comercial valide el cambio; mientras tanto se mide contra el plan validado.')
                 : 'El objetivo original del mes no se pisa: el calendario muestra original vs ajustado.';
             el.innerHTML = stats && stats.objetivos ? `Objetivo de Dirección de esos turnos: <b>${fmt0(antes)} → ${fmt0(fin)} Tn</b> <span class="ma-dif ${dif < 0 ? 'menos' : dif > 0 ? 'mas' : ''}">${dif >= 0 ? '+' : '−'}${fmt0(Math.abs(dif))} Tn al objetivo del mes</span><br><small>${nota}</small>` : `<small>${nota}</small>`;
         }
@@ -1365,6 +1365,8 @@
         }
 
         function finalizacion(mes) { return ((stats && stats.planesFinalizados) || []).find(r => r['Mes'] === mes) || null; }
+        function estadoValid(mes) { const l = ((stats && stats.validaciones) || []).filter(r => r['Mes'] === mes); return l.length ? l[l.length - 1] : null; }
+        function txtEstadoValid(v) { return !v ? 'sin validar' : v['Estado'] === 'Validada' ? '✔ validado' : v['Estado'] === 'Rechazada' ? '✖ rechazado' : v['Estado'] === 'Con observaciones' ? '⚠ pidió modificar' : 'sin validar'; }
         function nombreMesAdmin(mes) { const [y, m] = mes.split('-').map(Number); const n = new Date(y, m - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }); return n.charAt(0).toUpperCase() + n.slice(1); }
         function textoMail(m) {
             if (!m) return '';
@@ -1379,17 +1381,17 @@
             const el = document.getElementById('finEstadoBtn');
             if (!el) return;
             const prox = mesesFinalizables().slice(1, 3);
-            const txt = prox.map(m => `${nombreMesAdmin(m).split(' ')[0]}: ${finalizacion(m) ? '✔ finalizado' : 'sin finalizar'}`).join(' · ');
-            el.textContent = stats ? txt : 'Congela el plan inicial y avisa por mail';
-            el.closest('button').classList.toggle('ok', prox.every(m => finalizacion(m)));
+            const txt = prox.map(m => `${nombreMesAdmin(m).split(' ')[0]}: ${txtEstadoValid(estadoValid(m))}`).join(' · ');
+            el.textContent = stats ? txt : 'Comercial valida, pide modificar o rechaza el plan · se envía solo cada 3 días';
+            el.closest('button').classList.toggle('ok', prox.every(m => (estadoValid(m) || {})['Estado'] === 'Validada'));
         }
         function iniciarFinalizar() {
             state = estadoVacio();
             state.tarea = 'Finalizar';
             const sel = document.getElementById('fnMes');
             const meses = mesesFinalizables();
-            const def = meses.slice(1).find(m => !finalizacion(m)) || meses[1];
-            sel.innerHTML = meses.map(m => `<option value="${m}"${m === def ? ' selected' : ''}>${nombreMesAdmin(m)}${finalizacion(m) ? ' · ✔ finalizado' : ''}</option>`).join('');
+            const def = meses.slice(1).find(m => (estadoValid(m) || {})['Estado'] !== 'Validada') || meses[1];
+            sel.innerHTML = meses.map(m => `<option value="${m}"${m === def ? ' selected' : ''}>${nombreMesAdmin(m)} · ${txtEstadoValid(estadoValid(m))}</option>`).join('');
             document.getElementById('fnComent').value = '';
             document.getElementById('fnMsg').textContent = '';
             renderFinalizar();
@@ -1405,32 +1407,30 @@
             const cuenta = new Map();
             conProd.forEach(k => plan.get(k).forEach(x => cuenta.set(x, (cuenta.get(x) || 0) + 1)));
             const obj = objetivoKeys(keys, plan, undefined, planVigente().horas);
-            const f = finalizacion(mes);
+            const v = estadoValid(mes);
             const vacios = keys.length - conProd.length;
-            document.getElementById('fnResumen').innerHTML = `${f ? `<span class="fin-sello">✔ Finalizado el ${f['Marca temporal']}${f['Autor'] ? ' · ' + f['Autor'] : ''}</span><div class="mr-aviso">Volver a finalizar mueve el corte a este momento: lo cargado hasta ahora pasa a ser el plan inicial.</div>` : '<span class="fin-sello no">Sin finalizar</span>'}
+            document.getElementById('fnResumen').innerHTML = `${v && v['Estado'] !== 'Sin validar' ? `<span class="fin-sello${v['Estado'] === 'Validada' ? '' : ' no'}">${txtEstadoValid(v)} · ${v['Marca temporal'] || ''}</span>${v['Comentario'] ? `<div class="mr-aviso">💬 ${v['Comentario']}</div>` : ''}` : '<span class="fin-sello no">Sin validar</span>'}
                 <br>Turnos con producción: <b>${conProd.length}</b> de ${keys.length}${vacios ? ` · sin planificar: <b>${vacios}</b>` : ''}
                 ${cuenta.size ? `<br>Moldes: ${[...cuenta].sort((a, b) => b[1] - a[1]).map(([x, n]) => `${x} ×${n}`).join(' · ')}` : '<div class="mr-aviso">⚠ No hay producción planificada en el mes.</div>'}
                 ${stats && stats.objetivos && obj ? `<br>Objetivo de Dirección del plan: <b>${fmt0(obj)} Tn</b>` : ''}
-                ${vacios > 6 ? `<div class="mr-aviso">⚠ Quedan ${vacios} turnos sin planificar. Lo que se cargue después de finalizar cuenta como desvío.</div>` : ''}`;
-            document.getElementById('fnGuardar').textContent = f ? 'Volver a finalizar y notificar' : 'Finalizar y notificar';
+                ${vacios > 6 ? `<div class="mr-aviso">⚠ Quedan ${vacios} turnos sin planificar: se validan cuando Comercial valide el plan que los incluya.</div>` : ''}`;
+            document.getElementById('fnGuardar').textContent = 'Enviar solicitud';
         }
         async function finalizarMes() {
             const mes = document.getElementById('fnMes').value;
             const msg = document.getElementById('fnMsg');
             const autor = '';
             const comentario = document.getElementById('fnComent').value.trim();
-            const f = finalizacion(mes);
-            if (!confirm(`${f ? 'Volver a finalizar' : 'Finalizar'} la planificación de ${nombreMesAdmin(mes)}?\n\nLo que se planifique después contará como desvío del plan inicial.`)) return;
             const btn = document.getElementById('fnGuardar');
-            btn.disabled = true; btn.textContent = '⏳ Finalizando…'; msg.textContent = '';
+            btn.disabled = true; btn.textContent = '⏳ Enviando…'; msg.textContent = '';
             try {
-                const params = new URLSearchParams({ password: document.getElementById('pwdInput').value, accion: 'finalizarPlan', mes, autor, comentario });
+                const params = new URLSearchParams({ password: document.getElementById('pwdInput').value, accion: 'solicitarValidacion', mes, autor, comentario });
                 const r = await fetch(URL_SCRIPT, { method: 'POST', body: params });
                 const j = await r.json();
-                if (j.result !== 'success') throw new Error(j.message || 'No se pudo finalizar');
-                if (stats) stats.planesFinalizados = j.planesFinalizados || stats.planesFinalizados || [];
+                if (j.result !== 'success') throw new Error(j.message || 'No se pudo enviar');
+                if (stats && j.validaciones) stats.validaciones = j.validaciones;
                 actualizarBotonFin();
-                mostrarModal('success', `Planificación de ${nombreMesAdmin(mes)} finalizada`, `<p>${j.bloques} bloque${j.bloques === 1 ? '' : 's'} quedaron como plan inicial.</p>${textoMail(j.mail)}`);
+                mostrarModal('success', j.meses && j.meses.length ? `Solicitud de validación enviada · ${nombreMesAdmin(mes)}` : 'No se envió la solicitud', j.meses && j.meses.length ? textoMail(j.mail) : '<p>El mes no tiene producción planificada.</p>');
             } catch (err) {
                 msg.textContent = '❌ ' + err.message;
             } finally {

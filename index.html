@@ -2053,7 +2053,7 @@
     <div class="jf-overlay" id="modPlanModal" onclick="if (event.target === this) cerrarModificacion()">
         <div class="jf-box mod-box" role="dialog" aria-modal="true" aria-labelledby="mpTitulo">
             <h3 id="mpTitulo">✏️ Modificar planificación</h3>
-            <p class="modos-sub">Cambio realizado por Producción. Queda registrado con su justificación y se avisa por mail. Si el mes ya tiene la planificación finalizada, el cambio sólo informa con qué molde se trabaja: el cumplimiento se mide contra el plan inicial.</p>
+            <p class="modos-sub">Cambio realizado por Producción. Queda registrado con su justificación y se avisa por mail. Si los turnos ya fueron validados por Comercial, el cumplimiento se mide contra el plan validado hasta que Comercial valide el cambio; mientras el plan no esté validado, los cambios no cuentan como incumplimiento.</p>
             <div class="rc-acciones">
                 <label><input type="radio" name="mpTipo" value="Cambio de molde" checked onchange="actualizarFormMod()"><span>🔁 Cambiar molde</span></label>
                 <label><input type="radio" name="mpTipo" value="Agregar producción" onchange="actualizarFormMod()"><span>➕ Agregar producción</span></label>
@@ -2158,8 +2158,8 @@
     <div class="jf-overlay" id="mailsModal" onclick="if (event.target === this) cerrarMails()">
         <div class="jf-box mails-box" role="dialog" aria-modal="true" aria-labelledby="mlTitulo">
             <h3 id="mlTitulo">📧 Casillas de mail</h3>
-            <p class="modos-sub">Marcá qué avisos le llegan a cada casilla: <b>Solic.</b> solicitudes de Comercial · <b>Valid.</b> validaciones del plan · <b>Planif.</b> planificación del mes finalizada · <b>Modif.</b> cambios en el cronograma.</p>
-            <div class="ml-head"><span>Email</span><span>Nombre</span><span title="Solicitudes (necesidades y modificaciones) enviadas por Comercial">Solic.</span><span title="Validaciones del plan">Valid.</span><span title="Planificación del mes finalizada por Producción">Planif.</span><span title="Modificaciones del cronograma (cambios de bloque o nuevos planes luego de finalizar)">Modif.</span><span></span></div>
+            <p class="modos-sub">Marcá qué avisos le llegan a cada casilla: <b>Solic.</b> solicitudes de Comercial · <b>Valid.</b> validaciones del plan · <b>Planif.</b> solicitudes de validación del plan · <b>Modif.</b> cambios en el cronograma.</p>
+            <div class="ml-head"><span>Email</span><span>Nombre</span><span title="Solicitudes (necesidades y modificaciones) enviadas por Comercial">Solic.</span><span title="Validaciones del plan">Valid.</span><span title="Solicitudes de validación de la planificación (cada 3 días)">Planif.</span><span title="Modificaciones del cronograma (cambios de bloque o nuevos planes luego de finalizar)">Modif.</span><span></span></div>
             <div class="ml-lista" id="mlLista"></div>
             <button class="ml-agregar" onclick="agregarMail()">＋ Agregar casilla</button>
             <div class="jf-acciones">
@@ -2216,12 +2216,12 @@
             <h3 id="vlTitulo">✔ Validar planificación · <span id="vlMes"></span></h3>
             <div class="rc-acciones">
                 <label><input type="radio" name="vlEstado" value="Validada" checked><span>✔ Validada</span></label>
-                <label><input type="radio" name="vlEstado" value="Con observaciones"><span>⚠ Con observaciones</span></label>
-                <label><input type="radio" name="vlEstado" value="Sin validar"><span>↺ Quitar validación</span></label>
+                <label><input type="radio" name="vlEstado" value="Con observaciones"><span>⚠ Pedir modificación</span></label>
+                <label><input type="radio" name="vlEstado" value="Rechazada"><span>✖ Rechazar</span></label>
             </div>
             <label for="vlComentario">Comentario</label>
-            <textarea id="vlComentario" maxlength="1500" placeholder="Observaciones para Producción (opcional si está validada)"></textarea>
-            <p class="rc-nota">Al guardar se envía un mail a las casillas configuradas.</p>
+            <textarea id="vlComentario" maxlength="1500" placeholder="Qué hay que modificar o por qué se rechaza (opcional si está validada)"></textarea>
+            <p class="rc-nota">Validar fija el plan actual como referencia de cumplimiento: desde ahí, los cambios sobre esos turnos cuentan como desvío hasta la próxima validación. Mientras el plan no esté validado, los cambios no cuentan como incumplimiento. Al guardar se envía un mail a Producción.</p>
             <div class="jf-acciones">
                 <button onclick="cerrarValidacion()">Cancelar</button>
                 <button class="prim" id="vlGuardar" onclick="guardarValidacion()">Guardar</button>
@@ -2649,6 +2649,17 @@
             return null;
         }
 
+        const MES_INICIO_VALID = '2026-12';
+
+        function corteValidacion(v) {
+            const iso = fechaHoraDeMarca(v['Corte ISO']);
+            if (iso) return iso;
+            const t = String(v['Marca temporal'] || '').trim();
+            const d = fechaHoraDeMarca(t);
+            if (d && !/\d{1,2}:\d{2}/.test(t)) d.setHours(23, 59, 59);
+            return d;
+        }
+
         function fechaDeMarca(txt) {
             const iso = String(txt || '').match(/(\d{4})-(\d{2})-(\d{2})/);
             if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
@@ -2711,8 +2722,22 @@
             });
             ext.modificaciones = (j.modificaciones || []).map(leerModificacion).filter(m => m.fi && m.ff && /^T[123]$/.test(m.ti) && /^T[123]$/.test(m.tf));
             ext.catalogo = j.catalogo && Array.isArray(j.catalogo.motivos) ? j.catalogo : null;
-            (j.planesFinalizados || []).forEach(r => { const c = fechaHoraDeMarca(r['Corte ISO']) || fechaHoraDeMarca(r['Marca temporal']); if (/^\d{4}-\d{2}$/.test(r['Mes'] || '') && c) ext.finalizados.set(r['Mes'], { corte: c, marca: r['Marca temporal'] || '', autor: r['Autor'] || '', comentario: r['Comentario'] || '' }); });
-            (j.validaciones || []).forEach(v => ext.validaciones.set(v['Mes'], { estado: v['Estado'], comentario: v['Comentario'], autor: v['Autor'], marca: v['Marca temporal'] }));
+            ext.cortesValid = new Map();
+            (j.validaciones || []).forEach(v => {
+                if (!/^\d{4}-\d{2}$/.test(v['Mes'] || '')) return;
+                ext.validaciones.set(v['Mes'], { estado: v['Estado'], comentario: v['Comentario'], autor: v['Autor'], marca: v['Marca temporal'] });
+                if (v['Estado'] !== 'Validada' || v['Mes'] < MES_INICIO_VALID) return;
+                const c = corteValidacion(v);
+                if (!c) return;
+                if (!ext.cortesValid.has(v['Mes'])) ext.cortesValid.set(v['Mes'], []);
+                ext.cortesValid.get(v['Mes']).push({ corte: c, marca: v['Marca temporal'] || '', autor: v['Autor'] || 'Comercial', comentario: v['Comentario'] || '' });
+            });
+            (j.planesFinalizados || []).forEach(r => {
+                if (!/^\d{4}-\d{2}$/.test(r['Mes'] || '') || r['Mes'] >= MES_INICIO_VALID) return;
+                const c = fechaHoraDeMarca(r['Corte ISO']) || fechaHoraDeMarca(r['Marca temporal']);
+                if (c) ext.cortesValid.set(r['Mes'], [{ corte: c, marca: r['Marca temporal'] || '', autor: r['Autor'] || '', comentario: r['Comentario'] || '', legado: true }]);
+            });
+            ext.cortesValid.forEach((l, mes) => { l.sort((a, b) => a.corte - b.corte); ext.finalizados.set(mes, l[0]); });
             ext.informe = !!j.turnos;
             ext.cargado = true;
             ext.diasPromedio = j.diasPromedio || 365;
@@ -3483,7 +3508,7 @@
             if (!n) return '';
             if (total < 0.005) return '<div class="kpi-infl"><span class="ki-tit">Influencia en el desvío</span><span class="ki-nada">Sin desvío en los turnos evaluados</span></div>';
             const pc = Math.round(com / total * 100), pp = 100 - pc;
-            return `<div class="kpi-infl" title="El desvío es lo que le falta al cumplimiento para llegar a 100%. Se atribuye a Comercial cuando el turno cambió por un pedido de Comercial después de finalizar el plan, o su justificación es “Cambio de prioridad comercial”; el resto es de Producción.">
+            return `<div class="kpi-infl" title="El desvío es lo que le falta al cumplimiento para llegar a 100%. Se atribuye a Comercial cuando el turno cambió por un pedido de Comercial después de validar el plan, o su justificación es “Cambio de prioridad comercial”; el resto es de Producción.">
                 <span class="ki-tit">Influencia en el desvío</span>
                 <div class="ki-bar"><span class="ki-com" style="width:${pc}%"></span><span class="ki-prod" style="width:${pp}%"></span></div>
                 <div class="ki-det"><span><i class="ki-dot com"></i>💼 Comercial <b>${pc}%</b></span><span><i class="ki-dot prod"></i>🏭 Producción <b>${pp}%</b></span></div>
@@ -3980,6 +4005,8 @@
         }
 
         function celdaTn(info, acum) {
+            if (!info) return '';
+            if (currentView === 'plan' && moldesExt.objetivos.size) { const o = acum ? info.acObj : info.obj; return o ? `<span class="tn-p" title="Tn que deberían producirse según el objetivo de Dirección">${fmtTn0(o)}</span>` : ''; }
             const plan = acum ? info.acPlan : info.plan;
             const real = acum ? info.acReal : info.real;
             const comp = acum ? info.acPlanComp : info.planComp;
@@ -4013,16 +4040,6 @@
             if (acum ? !(info.acReal > 0) : real === null) return '';
             const d = deltaObj(info, acum);
             return `<span class="tn-r${d ? ' tx-' + d.sufijo : ''}"${d ? ` title="${escAttr(tipDelta(info, acum, d))}"` : ''}>${fmtTn0(real)}</span>`;
-        }
-
-        function celdaObjetivoPlan(info, acum) {
-            if (!info) return '';
-            const o = acum ? info.acObj : info.obj;
-            if (!o) return '';
-            const esp = acum ? info.acPlan : info.plan;
-            const r = esp && o ? esp / o : null;
-            const tip = `Objetivo de Dirección para lo planificado: ${fmtTn0(o)} Tn${esp ? `\nTn esperadas (promedio histórico): ${fmtTn0(esp)} Tn · ${Math.round(r * 100)}% del objetivo` : ''}`;
-            return `<span class="tn-o plan" title="${escAttr(tip)}">${fmtTn0(o)}${r !== null ? `<span class="tn-op ${r >= 0.97 ? 'ok' : r >= 0.85 ? 'mid' : 'low'}">${Math.round(r * 100)}%</span>` : ''}</span>`;
         }
 
         function celdaObjetivo(info, acum) {
@@ -4080,13 +4097,21 @@
             const cont = document.getElementById('mnValid');
             if (v && v.estado && v.estado !== 'Sin validar') {
                 const ok = v.estado === 'Validada';
+                const rech = v.estado === 'Rechazada';
                 const f = fechaValidacion(v.marca);
-                const tip = `${ok ? 'Plan validado por Comercial' : 'Plan con observaciones de Comercial'}${f ? ' el ' + f : ''}${v.autor ? ' · ' + v.autor : ''}${v.comentario ? '\n' + v.comentario : ''}`;
+                const pend = cambiosSinValidar(mesClave());
+                const tip = `${ok ? 'Plan validado por Comercial' : rech ? 'Plan rechazado por Comercial' : 'Comercial pidió modificar el plan'}${f ? ' el ' + f : ''}${v.autor ? ' · ' + v.autor : ''}${v.comentario ? '\n' + v.comentario : ''}${pend ? `\n${pend} turno(s) con cambios posteriores a la validación, pendientes de validar` : ''}`;
                 const clave = `${mesClave()}|${v.estado}|${v.marca || ''}`;
                 const nuevo = cont.dataset.sello !== clave;
                 cont.dataset.sello = clave;
-                cont.innerHTML = `<span class="sello-val ${ok ? 'ok' : 'obs'}${nuevo ? ' entra' : ''}" title="${escAttr(tip)}"><b>${ok ? '✔ Validado' : '⚠ Con observaciones'}</b><small>Comercial${f ? ' · ' + f : ''}</small></span>`;
+                cont.innerHTML = `<span class="sello-val ${ok ? 'ok' : 'obs'}${nuevo ? ' entra' : ''}" title="${escAttr(tip)}"><b>${ok ? '✔ Validado' : rech ? '✖ Rechazado' : '⚠ Pedido de modificación'}</b><small>Comercial${f ? ' · ' + f : ''}${pend ? ` · ${pend} cambio${pend > 1 ? 's' : ''} sin validar` : ''}</small></span>`;
             } else { cont.dataset.sello = ''; cont.innerHTML = modo === 'comercial' ? '<span class="sello pend">Plan sin validar</span>' : ''; }
+        }
+
+        function cambiosSinValidar(mes) {
+            let n = 0;
+            postCierre.forEach((pc, k) => { if (k.slice(0, 7) === mes && estadoTurno(k.slice(0, 10), k.slice(11)) !== 'pasado') n++; });
+            return n;
         }
 
         function fechaValidacion(m) {
@@ -4239,7 +4264,7 @@
                 h += testDays.has(dateStr) ? '<div class="indicator-row"><span class="indicator-pr">PR</span></div>' : '<div class="indicator-row"></div>';
                 return h;
             };
-            const etiquetaTn = currentView === 'plan' ? 'Tn esp.' : currentView === 'prod' ? 'Tn' : 'Tn real';
+            const etiquetaTn = currentView === 'plan' ? (moldesExt.objetivos.size ? 'Tn obj.' : 'Tn esp.') : currentView === 'prod' ? 'Tn' : 'Tn real';
             const hayTn = moldesExt.cargado && (moldesExt.informe || moldesExt.prod.size) || moldesExt.promedios.size > 0;
 
             let html = '';
@@ -4279,8 +4304,8 @@
                         const dia = currentView === 'prod' ? celdaRealObj(info, false) : celdaTn(info, false);
                         const ac = currentView === 'cumpl' ? '' : currentView === 'prod' ? celdaRealObj(info, true) : celdaTn(info, true);
                         if (dia || ac) html += `<tr class="tn-row-m ${trClass}"><td class="tn-label">${etiquetaTn}</td><td colspan="3"><span class="tn-m-dia">${dia || '–'}</span>${ac ? `<span class="tn-m-ac">Acum. ${ac}</span>` : ''}</td></tr>`;
-                        if (currentView === 'prod' || (currentView === 'plan' && moldesExt.objetivos.size)) {
-                            const od = currentView === 'plan' ? celdaObjetivoPlan(info, false) : celdaObjetivo(info, false), oa = currentView === 'plan' ? celdaObjetivoPlan(info, true) : celdaObjetivo(info, true);
+                        if (currentView === 'prod') {
+                            const od = celdaObjetivo(info, false), oa = celdaObjetivo(info, true);
                             if (od || oa) html += `<tr class="tn-row-m tn-obj-m ${trClass}"><td class="tn-label">Obj.</td><td colspan="3"><span class="tn-m-dia">${od || '–'}</span>${oa ? `<span class="tn-m-ac">Acum. ${oa}</span>` : ''}</td></tr>`;
                         }
                     }
@@ -4356,11 +4381,10 @@
                 html += `<tr class="tn-row tn-acum turnos-row"><td class="tn-label" title="${tituloTurnos} · acumulado">T. acum.</td>${tdTurnos(true)}</tr>`;
                 if (hayTn) {
                     const conObj = currentView === 'prod' && (moldesExt.objetivos.size || moldesExt.promedios.size);
-                    const objPlan = currentView === 'plan' && moldesExt.objetivos.size > 0;
-                    const filasTn = currentView === 'cumpl' ? [{ acum: false }] : (conObj || objPlan) ? [{ acum: false }, { acum: false, obj: true }, { acum: true }, { acum: true, obj: true }] : [{ acum: false }, { acum: true }];
+                    const filasTn = currentView === 'cumpl' ? [{ acum: false }] : conObj ? [{ acum: false }, { acum: false, obj: true }, { acum: true }, { acum: true, obj: true }] : [{ acum: false }, { acum: true }];
                     filasTn.forEach(f => {
-                        const cls = ['tn-row', f.acum ? 'tn-acum' : '', f.obj ? 'tn-objrow' : '', (conObj || objPlan) && !f.obj ? 'tn-realrow' : ''].filter(Boolean).join(' ');
-                        const etiqueta = f.obj ? (f.acum ? 'Obj. acum.' : (objPlan ? 'Tn obj.' : 'Obj.')) : (f.acum ? 'Acum.' : etiquetaTn);
+                        const cls = ['tn-row', f.acum ? 'tn-acum' : '', f.obj ? 'tn-objrow' : '', conObj && !f.obj ? 'tn-realrow' : ''].filter(Boolean).join(' ');
+                        const etiqueta = f.obj ? (f.acum ? 'Obj. acum.' : 'Obj.') : (f.acum ? 'Acum.' : etiquetaTn);
                         html += `<tr class="${cls}"><td class="tn-label"${f.obj ? ' title="Objetivo de Dirección (ObjetivosProduccion) aplicado a lo planificado · Δ = real − objetivo de turnos cerrados"' : ''}>${etiqueta}</td>`;
                         for (let d = 1; d <= daysInMonth; d++) {
                             const dateObj = new Date(year, month, d);
@@ -4368,7 +4392,7 @@
                             let c = dateObj.getDay() === 0 ? 'sunday-cell' : '';
                             if (dateStr === todayStr) c += ' today-col';
                             const info = tnDias[dateStr];
-                            html += `<td class="${c}">${f.obj ? (objPlan ? celdaObjetivoPlan(info, f.acum) : celdaObjetivo(info, f.acum)) : conObj ? celdaRealObj(info, f.acum) : celdaTn(info, f.acum)}</td>`;
+                            html += `<td class="${c}">${f.obj ? celdaObjetivo(info, f.acum) : conObj ? celdaRealObj(info, f.acum) : celdaTn(info, f.acum)}</td>`;
                         }
                         html += '</tr>';
                     });
@@ -4436,7 +4460,7 @@
             h += `<div class="legend-item"><div class="legend-color" style="background:${ejB};"></div><span>Cambio al inicio del turno</span></div>`;
             h += `<div class="legend-item"><span class="indicator-change static">🔄️</span><span>Día con cambio de molde</span></div>`;
             h += `<div class="legend-item"><div class="legend-tri"></div><span>Turno con prueba</span></div>`;
-            if (currentView === 'plan') h += `<div class="legend-item"><span class="tn-tag plan static">≈182</span><span>Tn esperadas (promedio del tipo por turno, sin turnos con cambio)</span></div>`;
+            if (currentView === 'plan') h += `<div class="legend-item"><span class="tn-tag plan static">182</span><span>${moldesExt.objetivos.size ? 'Tn que deberían producirse según el objetivo de Dirección (día y acumulado)' : 'Tn esperadas (promedio del tipo por turno, sin turnos con cambio)'}</span></div>`;
             else h += `<div class="legend-item"><span class="tn-tag static">250</span><span>Tn producidas en el turno</span></div>`;
             }
             h += `<div class="legend-item lg-live"><div class="legend-now"></div><span>Turno en curso</span></div>`;
@@ -5278,7 +5302,7 @@
             if (nEval) {
                 const tot = perdCom + perdProd, pp = v => (v / nEval * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 });
                 L.push(`   Influencia en el desvío: ${tot < 0.005 ? 'sin desvío en los turnos evaluados.' : `Comercial ${Math.round(perdCom / tot * 100)}% · Producción ${Math.round(perdProd / tot * 100)}%.`}`);
-                L.push('   Se atribuye a Comercial el desvío de turnos cambiados por un pedido de Comercial luego de finalizar el plan o justificados como "Cambio de prioridad comercial"; el resto a Producción.');
+                L.push('   Se atribuye a Comercial el desvío de turnos cambiados por un pedido de Comercial luego de validar el plan o justificados como "Cambio de prioridad comercial"; el resto a Producción.');
             }
             L.push(`Toneladas reales vs objetivo ...... ${pct(realAc, objAc)}  (${fmtTn0(realAc)} Tn reales de ${fmtTn0(objAc)} Tn de objetivo a la fecha)`);
             L.push('   El objetivo sale de la hoja ObjetivosProduccion (Tn/día por tipo, ÷ 3 por turno) aplicado a lo planificado en cada turno cerrado,');
@@ -5749,7 +5773,7 @@
 
         function mailNuevo() { return { email: '', nombre: '', recomendaciones: true, validaciones: true, planificacion: true, modificaciones: true }; }
 
-        const AVISOS_MAIL = [['recomendaciones', 'Solic.', 'Solicitudes de Comercial'], ['validaciones', 'Valid.', 'Validaciones del plan'], ['planificacion', 'Planif.', 'Planificación del mes finalizada'], ['modificaciones', 'Modif.', 'Modificaciones del cronograma']];
+        const AVISOS_MAIL = [['recomendaciones', 'Solic.', 'Solicitudes de Comercial'], ['validaciones', 'Valid.', 'Validaciones del plan'], ['planificacion', 'Planif.', 'Solicitudes de validación del plan'], ['modificaciones', 'Modif.', 'Modificaciones del cronograma']];
 
         function emailValido(e) { return /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(e); }
 
@@ -6297,8 +6321,7 @@
                 }).join('')}</div>`;
             }
             const av = [];
-            if (a.fin && !a.reprog) av.push(['err', 'La planificación del mes está finalizada: pasá a 🔁 Reprogramar para cargar los cambios como modificaciones.']);
-            if (a.fin && a.reprog) av.push(['warn', 'Mes finalizado: los cambios cuentan como desvío del plan inicial.']);
+            if (a.fin) av.push(['warn', 'Plan del mes validado por Comercial: los cambios sobre turnos validados cuentan como desvío si Comercial no los valida antes del turno.']);
             if (a.vencidos) av.push(['err', `${a.vencidos} bloque${a.vencidos > 1 ? 's' : ''} o prueba${a.vencidos > 1 ? 's' : ''} en turnos que ya pasaron o están en curso.`]);
             if (a.choques) av.push(['err', `${a.choques} turno${a.choques > 1 ? 's' : ''} se superpone${a.choques > 1 ? 'n' : ''} con el plan vigente (borde rojo). Usá 🔁 Reprogramar para cambiar lo planificado.`]);
             if (a.malos.length) av.push(['warn', `Moldes no operativos: ${a.malos.join(', ')}`]);
@@ -6580,7 +6603,6 @@
             const filas = bpFilas();
             const mods = bpMods();
             if (!filas.length && !mods.length) errores.push(reprog ? 'No hay cambios respecto del plan vigente.' : 'No hay bloques en el calendario.');
-            if (a.fin && !reprog) errores.push('La planificación del mes está finalizada: pasá a 🔁 Reprogramar para cargar los cambios como modificaciones.');
             if (a.vencidos) errores.push(`${a.vencidos} bloque(s) o prueba(s) en turnos que ya pasaron o están en curso: movelos o eliminalos.`);
             if (a.choques) errores.push(`${a.choques} turno(s) se superponen con el plan vigente. Movelos a turnos libres o usá 🔁 Reprogramar.`);
             const c = document.getElementById('bpConf');
@@ -6660,10 +6682,10 @@
             bar.classList.add('on');
             const v = moldesExt.validaciones.get(mesClave());
             const estado = v ? v.estado : 'Sin validar';
-            const cls = estado === 'Validada' ? 'ok' : estado === 'Con observaciones' ? 'obs' : 'pend';
+            const cls = estado === 'Validada' ? (cambiosSinValidar(mesClave()) ? 'obs' : 'ok') : estado === 'Con observaciones' || estado === 'Rechazada' ? 'obs' : 'pend';
             const mesTxt = `${document.getElementById('mnMes').textContent} ${currentDate.getFullYear()}`;
             const sinNotificar = moldesExt.recomendaciones.filter(r => r.mes === mesClave() && !r.notificado).length;
-            bar.innerHTML = `<div class="cb-info"><b>Plan de ${mesTxt}</b><span class="sello ${cls}">${estado}</span>${currentView === 'plan' ? '<span class="cb-tip">👆 Tocá un bloque del calendario para recomendar cambios</span>' : '<button class="cb-btn" onclick="setView(\'plan\')">Ir a Planificación</button>'}</div>
+            bar.innerHTML = `<div class="cb-info"><b>Plan de ${mesTxt}</b><span class="sello ${cls}">${estado === 'Con observaciones' ? 'Pedido de modificación' : estado}${estado === 'Validada' && cambiosSinValidar(mesClave()) ? ` · ${cambiosSinValidar(mesClave())} cambios sin validar` : ''}</span>${currentView === 'plan' ? '<span class="cb-tip">👆 Tocá un bloque del calendario para recomendar cambios</span>' : '<button class="cb-btn" onclick="setView(\'plan\')">Ir a Planificación</button>'}</div>
                 <div class="cb-acc"><button class="cb-btn" onclick="abrirValidacion()">✔ Validar planificación</button><button class="cb-btn" onclick="abrirSolicitudes('mod')">💼 Solicitudes <small>necesidades · modificaciones</small></button><button class="cb-btn prim" id="btnNotificar" onclick="finalizarYNotificar()" ${sinNotificar ? '' : 'disabled'} title="Envía por mail a Producción las recomendaciones nuevas">📨 Finalizar y notificar${sinNotificar ? ` <span class="cb-n">${sinNotificar}</span>` : ''}</button></div>`;
         }
 
@@ -6878,8 +6900,8 @@
             if (modo !== 'comercial') return;
             const v = moldesExt.validaciones.get(mesClave()) || {};
             document.getElementById('vlMes').textContent = `${document.getElementById('mnMes').textContent} ${currentDate.getFullYear()}`;
-            document.querySelectorAll('input[name="vlEstado"]').forEach(r => { r.checked = r.value === (v.estado || 'Validada'); });
-            document.getElementById('vlComentario').value = v.comentario || '';
+            document.querySelectorAll('input[name="vlEstado"]').forEach(r => { r.checked = r.value === 'Validada'; });
+            document.getElementById('vlComentario').value = '';
             document.getElementById('vlMsg').textContent = '';
             document.getElementById('vlGuardar').disabled = false;
             document.getElementById('validModal').classList.add('open');
@@ -6891,12 +6913,20 @@
             const estado = (document.querySelector('input[name="vlEstado"]:checked') || {}).value || 'Validada';
             const comentario = document.getElementById('vlComentario').value.trim();
             const msg = document.getElementById('vlMsg');
-            if (estado === 'Con observaciones' && !comentario) { msg.textContent = 'Contá cuáles son las observaciones.'; msg.className = 'jf-msg err'; return; }
+            if ((estado === 'Con observaciones' || estado === 'Rechazada') && !comentario) { msg.textContent = estado === 'Rechazada' ? 'Contá por qué se rechaza.' : 'Contá qué hay que modificar.'; msg.className = 'jf-msg err'; return; }
             const btn = document.getElementById('vlGuardar');
             btn.disabled = true; msg.textContent = 'Guardando y notificando…'; msg.className = 'jf-msg';
             try {
                 const j = await postEditor({ accion: 'validacion', mes: mesClave(), estado, comentario, autor: 'Comercial' });
                 moldesExt.validaciones.set(mesClave(), { estado, comentario, autor: 'Comercial', marca: new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) });
+                if (estado === 'Validada' && mesClave() >= MES_INICIO_VALID) {
+                    if (!moldesExt.cortesValid) moldesExt.cortesValid = new Map();
+                    const c = { corte: j.corte ? new Date(j.corte) : new Date(), marca: new Date().toLocaleString('es-AR'), autor: 'Comercial', comentario };
+                    if (!moldesExt.cortesValid.has(mesClave())) moldesExt.cortesValid.set(mesClave(), []);
+                    moldesExt.cortesValid.get(mesClave()).push(c);
+                    if (!moldesExt.finalizados.has(mesClave())) moldesExt.finalizados.set(mesClave(), c);
+                    reaplicarPlan();
+                }
                 const m = j.mail;
                 msg.textContent = m && m.enviado ? `✅ Guardado · mail enviado a ${m.destinatarios} destinatario(s)` : `✅ Guardado${m && m.motivo ? ' · sin mail: ' + m.motivo : ''}`;
                 msg.className = 'jf-msg ok';
@@ -6934,9 +6964,11 @@
 
         function textoPostCierre(k, pc) {
             const pasado = estadoTurno(k.slice(0, 10), k.slice(11)) === 'pasado';
-            const base = pasado
+            const base = k.slice(0, 7) < MES_INICIO_VALID
                 ? `⟲ Replanificado después de finalizar el mes\nSe evalúa el plan inicial: ${nombresFirma(pc.inicial, pc.hIni)}\nPlan informado luego: ${nombresFirma(pc.vigente, pc.hAct)} → cuenta como desvío`
-                : `⟲ Plan informado después de finalizar el mes: ${nombresFirma(pc.vigente, pc.hAct)}\nPlan inicial: ${nombresFirma(pc.inicial, pc.hIni)}\nSi no se produce el plan inicial, el turno cuenta como desvío`;
+                : pasado
+                ? `⟲ Replanificado después de la validación de Comercial\nSe evalúa el plan validado: ${nombresFirma(pc.inicial, pc.hIni)}\nPlan informado luego: ${nombresFirma(pc.vigente, pc.hAct)} → cuenta como desvío`
+                : `⟲ Cambio sin validar por Comercial: ${nombresFirma(pc.vigente, pc.hAct)}\nPlan validado: ${nombresFirma(pc.inicial, pc.hIni)}\nSi Comercial no valida el cambio antes del turno y no se produce el plan validado, el turno cuenta como desvío`;
             const c = justMod(k);
             return base + (c ? `\n📝 ${c.sector} · ${c.motivo}${c.detalle ? ' – ' + c.detalle : ''}` : '');
         }
@@ -7081,6 +7113,7 @@
         let hayModif = false;
         let modTurnos = new Map();
         let postCierre = new Map();
+        let turnosValidados = new Set();
 
         function keysEntre(fi, ti, ff, tf) {
             const out = [];
@@ -7175,13 +7208,20 @@
             return data;
         }
 
+        function inicioTurnoFecha(k) {
+            const [y, m, d] = k.slice(0, 10).split('-').map(Number);
+            const t = k.slice(11);
+            return t === 'T1' ? new Date(y, m - 1, d - 1, 22) : new Date(y, m - 1, d, t === 'T2' ? 6 : 14);
+        }
+
         function reaplicarPlan() {
             const mods = moldesExt.modificaciones;
-            const fin = moldesExt.finalizados || new Map();
+            const cortes = moldesExt.cortesValid || new Map();
             postCierre = new Map();
+            turnosValidados = new Set();
             if (!planFilas.length) { planData = aplicarModificaciones(planBase, mods); planObjetivo = planData; planUltimo = planData; planTn = planData; construirMatchPruebas(); return; }
             const base = processData(filasSinModificaciones(planFilas, mods));
-            if (!fin.size) {
+            if (!cortes.size) {
                 planBase = base;
                 planData = aplicarModificaciones(planBase, mods);
                 planObjetivo = planData;
@@ -7190,34 +7230,57 @@
                 construirMatchPruebas();
                 return;
             }
-            const vigente = Object.assign({}, base), original = Object.assign({}, base), inicial = {}, mesesFin = new Set();
-            fin.forEach((f, mes) => {
-                const corte = f.corte.getTime();
-                const despues = d => !!d && d.getTime() > corte;
-                const pre = planFilas.filter(r => !despues(fechaHoraDeMarca(r['MARCA TEMPORAL'])));
-                const post = planFilas.filter(r => despues(fechaHoraDeMarca(r['MARCA TEMPORAL'])));
-                const modsC = mods.filter(m => !despues(m.fechaMarca));
-                const modsX = mods.filter(m => despues(m.fechaMarca) && m.excluir && (m.tipo === 'Quitar producción' || m.tipo === 'Cambiar horas'));
-                const ini0 = aplicarModificaciones(processData(filasSinModificaciones(pre, modsC)), modsC);
-                const iniX = aplicarModificaciones(ini0, modsX);
-                const vig = superponerPlan(processData(filasSinModificaciones(pre, mods)), processData(filasSinModificaciones(post, mods)));
+            const vigente = Object.assign({}, base), original = Object.assign({}, base), snaps = new Map();
+            const marcaFila = planFilas.map(r => fechaHoraDeMarca(r['MARCA TEMPORAL']));
+            const excl = m => m.excluir && (m.tipo === 'Quitar producción' || m.tipo === 'Cambiar horas');
+            cortes.forEach((lista, mes) => {
                 const delMes = o => Object.keys(o).filter(k => k.slice(0, 7) === mes);
-                delMes(vigente).forEach(k => { delete vigente[k]; delete original[k]; });
-                delMes(vig).forEach(k => { vigente[k] = vig[k]; });
-                delMes(ini0).forEach(k => { original[k] = ini0[k]; });
-                delMes(iniX).forEach(k => { inicial[k] = iniX[k]; });
-                mesesFin.add(mes);
+                const lst = [];
+                let prev = null;
+                lista.forEach((c, idx) => {
+                    const corte = c.corte.getTime();
+                    const despues = d => !!d && d.getTime() > corte;
+                    const pre = planFilas.filter((r, x) => !despues(marcaFila[x]));
+                    const modsC = mods.filter(m => !despues(m.fechaMarca));
+                    const modsX = mods.filter(m => despues(m.fechaMarca) && excl(m));
+                    if (idx === 0) {
+                        const post = planFilas.filter((r, x) => despues(marcaFila[x]));
+                        const vig = superponerPlan(processData(filasSinModificaciones(pre, mods)), processData(filasSinModificaciones(post, mods)));
+                        delMes(vigente).forEach(k => { delete vigente[k]; delete original[k]; });
+                        delMes(vig).forEach(k => { vigente[k] = vig[k]; });
+                    }
+                    let sn;
+                    if (prev && prev.n === pre.length && prev.nc === modsC.length && prev.nx === modsX.length) sn = Object.assign({}, prev, { corte });
+                    else {
+                        const ini0 = aplicarModificaciones(processData(filasSinModificaciones(pre, modsC)), modsC);
+                        const iniX = aplicarModificaciones(ini0, modsX);
+                        const kk = delMes(ini0).filter(k => (ini0[k] || []).length).sort();
+                        sn = { corte, ini0, iniX, hasta: c.legado ? '9999' : (kk.length ? kk[kk.length - 1] : ''), n: pre.length, nc: modsC.length, nx: modsX.length };
+                    }
+                    if (idx === 0) delMes(sn.ini0).forEach(k => { original[k] = sn.ini0[k]; });
+                    lst.push(sn);
+                    prev = sn;
+                });
+                snaps.set(mes, lst);
             });
             const vigMods = aplicarModificaciones(vigente, mods);
             const datos = Object.assign({}, vigMods), obj = Object.assign({}, vigMods);
-            const claves = new Set(Object.keys(vigMods).concat(Object.keys(inicial)));
+            const claves = new Set(Object.keys(vigMods));
+            snaps.forEach(l => l.forEach(sn => Object.keys(sn.iniX).forEach(k => claves.add(k))));
             claves.forEach(k => {
-                if (!mesesFin.has(k.slice(0, 7))) return;
-                const ini = inicial[k], act = vigMods[k];
+                const lst = snaps.get(k.slice(0, 7));
+                if (!lst) return;
+                const cand = lst.filter(sn => sn.hasta && k <= sn.hasta);
+                if (!cand.length) return;
+                turnosValidados.add(k);
+                const ini0 = inicioTurnoFecha(k).getTime();
+                const previas = cand.filter(sn => sn.corte <= ini0);
+                const ref = previas.length ? previas[previas.length - 1] : cand[0];
+                const ini = ref.iniX[k], act = vigMods[k];
                 if (ini) obj[k] = ini; else delete obj[k];
                 const fIni = firmaPlan(ini), fAct = firmaPlan(act);
-                const hIni = horasPlanTurno(k, inicial), hAct = horasPlanTurno(k, vigMods);
-                if (fIni !== fAct || (fIni && hIni !== hAct)) postCierre.set(k, { inicial: fIni, vigente: fAct, hIni, hAct, mods: (modTurnos.get(k) || []).filter(m => m.fechaMarca && m.fechaMarca.getTime() > fin.get(k.slice(0, 7)).corte.getTime()), tareas: act || [] });
+                const hIni = horasPlanTurno(k, ref.iniX), hAct = horasPlanTurno(k, vigMods);
+                if (fIni !== fAct || (fIni && hIni !== hAct)) postCierre.set(k, { inicial: fIni, vigente: fAct, hIni, hAct, mods: (modTurnos.get(k) || []).filter(m => m.fechaMarca && m.fechaMarca.getTime() > ref.corte), tareas: act || [], corte: ref.corte });
                 if (estadoTurno(k.slice(0, 10), k.slice(11)) === 'pasado') { if (ini) datos[k] = ini; else delete datos[k]; }
             });
             planBase = original;
@@ -7233,6 +7296,8 @@
             planData = datos; planObjetivo = datos; planTn = datos;
             try { return fn(); } finally { planData = guardado; planObjetivo = guardadoObj; planTn = guardadoTn; }
         }
+
+        function turnoValidado(k) { return turnosValidados.has(k); }
 
         function mesFinalizado(ds) { return moldesExt.finalizados ? moldesExt.finalizados.get(String(ds).slice(0, 7)) || null : null; }
 
@@ -7303,10 +7368,10 @@
             const soloHoras = d.tipo === 'Cambiar horas';
             document.getElementById('mpMoldeWrap').hidden = quitar || soloHoras;
             document.getElementById('mpHorasWrap').hidden = quitar;
-            const congelado = d.keys.length && d.keys.some(k => mesFinalizado(k));
+            const congelado = d.keys.length && d.keys.some(k => turnoValidado(k));
             document.getElementById('mpExcluirWrap').hidden = !(quitar || (soloHoras && congelado));
             document.getElementById('mpExcluirTxt').textContent = soloHoras
-                ? `Se toma solo el objetivo proporcional a ${fmtDias(d.horas)} h; las horas restantes no cuentan. Sin tildar, el objetivo sigue siendo el del plan inicial y la diferencia es desvío.`
+                ? `Se toma solo el objetivo proporcional a ${fmtDias(d.horas)} h; las horas restantes no cuentan. Sin tildar, el objetivo sigue siendo el del plan validado y la diferencia es desvío.`
                 : 'Las Tn de estos turnos se descuentan del objetivo y no se evalúan como incumplidas. Sin tildar, el turno quitado cuenta como desvío.';
             const excluir = (quitar || (soloHoras && congelado)) && document.getElementById('mpExcluir').checked;
             document.getElementById('mpMoldeLbl').textContent = d.tipo === 'Agregar producción' ? 'Molde a agregar' : 'Molde nuevo';
@@ -7328,7 +7393,7 @@
                 <div class="mp-fila"><span>Plan actual</span><b>${actuales.size ? [...actuales].map(([m, n]) => `${escAttr(m)} <small>×${n}</small>`).join(' · ') : '—'}</b>${vacios ? ` <small>· ${vacios} sin producción</small>` : ''}</div>
                 <div class="mp-fila"><span>Objetivo de esos turnos</span><b>${fmtTn0(antes)} → ${congelado ? fmtTn0(antes + dif) : quitar ? 0 : d.nuevo || soloHoras ? fmtTn0(despues) : '?'} Tn</b>${quitar || d.nuevo || soloHoras ? ` <span class="mp-dif ${dif < 0 ? 'menos' : dif > 0 ? 'mas' : ''}">${dif >= 0 ? '+' : '−'}${fmtTn0(Math.abs(dif))} Tn al objetivo del mes</span>` : ''}</div>
                 ${soloHoras && vacios ? `<div class="mp-aviso">⚠ ${vacios} turno${vacios > 1 ? 's' : ''} del rango no tienen producción: ajustá el rango.</div>` : ''}
-                ${congelado ? `<div class="mp-aviso fin">🏁 Mes con planificación finalizada: ${excluir ? (soloHoras ? `el objetivo de estos turnos pasa a ser proporcional a ${fmtDias(d.horas)} h.` : 'estos turnos se quitan del objetivo y no se evalúan.') : 'el cambio se informa, pero el cumplimiento se mide contra el plan inicial (cuenta como desvío).'}</div>` : pasados ? `<div class="mp-aviso">⚠ ${pasados} turno${pasados > 1 ? 's' : ''} ya pasaron: la modificación también cambia su objetivo.</div>` : ''}`;
+                ${congelado ? `<div class="mp-aviso fin">✔ Turnos validados por Comercial: ${excluir ? (soloHoras ? `el objetivo de estos turnos pasa a ser proporcional a ${fmtDias(d.horas)} h.` : 'estos turnos se quitan del objetivo y no se evalúan.') : 'si Comercial no valida el cambio antes del turno, se mide contra el plan validado (cuenta como desvío).'}</div>` : pasados ? `<div class="mp-aviso">⚠ ${pasados} turno${pasados > 1 ? 's' : ''} ya pasaron: la modificación también cambia su objetivo.</div>` : ''}`;
             modActual = { d, antes, despues, actuales };
         }
 
@@ -7345,7 +7410,7 @@
             const justificacion = document.getElementById('mpJustif').value.trim();
             const sector = document.getElementById('mpSector').value, motivo = document.getElementById('mpMotivo').value;
             const solicitudId = document.getElementById('mpSolicitud').value;
-            const excluirObjetivo = (d.tipo === 'Quitar producción' || (d.tipo === 'Cambiar horas' && d.keys.some(k => mesFinalizado(k)))) && document.getElementById('mpExcluir').checked;
+            const excluirObjetivo = (d.tipo === 'Quitar producción' || (d.tipo === 'Cambiar horas' && d.keys.some(k => turnoValidado(k)))) && document.getElementById('mpExcluir').checked;
             const error = t => { msg.textContent = t; msg.className = 'jf-msg err'; };
             if (!d.keys.length) return error('El rango de fechas no es válido.');
             if (d.tipo !== 'Quitar producción' && d.tipo !== 'Cambiar horas' && !d.nuevo) return error('Elegí el molde.');
@@ -7364,7 +7429,7 @@
                 reaplicarPlan();
                 msg.textContent = j.aviso ? '⚠ ' + j.aviso : '✅ Modificación registrada'; msg.className = 'jf-msg ' + (j.aviso ? 'err' : 'ok');
                 const txtMail = j.mail && j.mail.enviado ? ' · 📧 aviso enviado' : '';
-                setTimeout(() => { cerrarModificacion(); renderGantt(); toast(`✏️ Plan modificado${d.keys.some(k => mesFinalizado(k)) && !excluirObjetivo ? ' · se mide contra el plan inicial' : ' · el objetivo del mes se recalculó'}${txtMail}`, 'ok'); }, j.aviso ? 1800 : 600);
+                setTimeout(() => { cerrarModificacion(); renderGantt(); toast(`✏️ Plan modificado${d.keys.some(k => turnoValidado(k)) && !excluirObjetivo ? ' · pendiente de validación de Comercial' : ' · el objetivo del mes se recalculó'}${txtMail}`, 'ok'); }, j.aviso ? 1800 : 600);
             } catch (err) {
                 error('❌ ' + err.message); btn.disabled = false;
             }
