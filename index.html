@@ -656,7 +656,7 @@
         .bp-foot { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--border); }
         .bp-foot > span { margin-right: auto; font-size: 0.72rem; color: var(--text-muted); }
         .bp-foot button { font-size: 0.84rem !important; padding: 9px 16px !important; }
-        .bp-conf { position: absolute; right: 18px; bottom: 64px; width: min(520px, calc(100% - 36px)); max-height: 70%; overflow-y: auto; padding: 16px; border-radius: 14px; background: var(--bg-panel); border: 1px solid var(--accent); box-shadow: 0 20px 60px rgba(0,0,0,0.55); z-index: 5; }
+        .bp-conf { position: absolute; right: 18px; bottom: 64px; width: min(600px, calc(100% - 36px)); max-height: 78%; overflow-y: auto; padding: 16px; border-radius: 14px; background: var(--bg-panel); border: 1px solid var(--accent); box-shadow: 0 20px 60px rgba(0,0,0,0.55); z-index: 5; }
         .bp-conf h4 { margin: 0 0 8px; }
         .bp-conf p { font-size: 0.8rem; margin: 0 0 8px; }
         .bp-conf-lista { display: flex; flex-direction: column; gap: 3px; margin: 8px 0; max-height: 220px; overflow-y: auto; font-size: 0.74rem; }
@@ -720,6 +720,28 @@
         .bp-nec-f > small { color: var(--text-muted); font-size: 0.66rem; }
         .bp-est { display: inline-block; margin-right: 10px; font-size: 0.72rem; color: var(--text-muted); }
         .bp-est.ok { color: var(--green); font-weight: 800; } .bp-est.obs { color: var(--orange); font-weight: 800; } .bp-est.pend { color: var(--orange); }
+        .bp-nchg { position: absolute; top: 1px; right: 2px; z-index: 3; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #bf5af2; color: #fff; font-size: 0.58rem; font-weight: 800; line-height: 15px; text-align: center; box-shadow: 0 0 0 1.5px #fff; }
+        .bp-chg .bp-nchg { position: static; display: inline-block; flex: none; }
+        .bp-h.foco { outline: 2px solid #bf5af2; outline-offset: -2px; filter: brightness(1.15); }
+        .bp-chgs { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; max-height: 300px; overflow-y: auto; }
+        .bp-chg { padding: 7px 8px; border-radius: 8px; background: var(--bg-cell); border-left: 3px solid #ff9f0a; font-size: 0.74rem; }
+        .bp-chg.ok { border-left-color: #30d158; }
+        .bp-chg-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .bp-chg-h > span { color: var(--text-muted); flex: 1; min-width: 160px; }
+        .bp-chg-h i { font-style: normal; font-size: 0.68rem; color: #ff9f0a; }
+        .bp-chg.ok .bp-chg-h i { color: #30d158; }
+        .bp-chg-c { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+        .bp-chg-c > select:first-child:nth-last-child(n+4), .bp-chg-c .bp-chk2, .bp-chg-c input[type="text"] { grid-column: 1 / -1; }
+        .bp-chg-c select, .bp-chg-c input[type="text"], .bp-causa span input { font-family: var(--font); font-size: 0.76rem; padding: 6px 7px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); }
+        .bp-chk { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+        .bp-chk2 { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text-muted); cursor: pointer; }
+        .bp-extra { margin: 6px 0 0; }
+        .bp-causa span { display: flex; flex-direction: column; gap: 4px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+        .bp-comun { padding: 8px; border-radius: 10px; border: 1px dashed var(--border); }
+        .bp-comun b small { font-weight: 400; color: var(--text-muted); }
+        .bp-comun-acc { display: flex; gap: 6px; justify-content: flex-end; }
+        .bp-comun-acc button { font-family: var(--font); font-size: 0.72rem; padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-cell); color: var(--text-main); cursor: pointer; }
+        .bp-comun-acc button.prim { background: var(--accent); border-color: var(--accent); color: #fff; }
         .bp-causa { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
         .bp-causa label { display: flex; flex-direction: column; gap: 4px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
         .bp-causa .ancho { grid-column: 1 / -1; }
@@ -5878,6 +5900,8 @@
             b.pruebas = Array.isArray(b.pruebas) ? b.pruebas : [];
             b.modo = b.modo === 'reprog' ? 'reprog' : 'nuevo';
             b.sig = b.sig || 1; b.rev = b.rev || 0; b.compartido = b.compartido || 0;
+            b.causas = b.causas && typeof b.causas === 'object' ? b.causas : {};
+            b.causaComun = b.causaComun || { sector: '', motivo: '', just: '' };
             return b;
         }
         function bpRemoto(mes) { return moldesExt.borradores ? moldesExt.borradores.get(mes || mesClave()) || null : null; }
@@ -6206,6 +6230,10 @@
             });
             h += '</tbody></table>';
             document.getElementById('bpGridWrap').innerHTML = h;
+            if (reprog) bpMods().forEach((m, i) => {
+                const el = document.querySelector(`#bpGridWrap .bp-h[data-u="${m.ua}"]`);
+                if (el) el.insertAdjacentHTML('beforeend', `<span class="bp-nchg" title="Cambio ${i + 1}: ${escAttr(m.tipo)} · antes ${escAttr(m.anterior)}">${i + 1}</span>`);
+            });
             document.getElementById('bpBandeja').innerHTML = borr.bandeja.length ? borr.bandeja.map(b => {
                 const p = bpProd(b.molde), c = getBrickColor(p.baseName, p.number), n = bpEstadoMolde(b.molde);
                 const pr = b.kind === 'prueba';
@@ -6514,7 +6542,9 @@
             return mods.map(m => {
                 const a = bpTurnoU(m.a), z = bpTurnoU(m.b - 1);
                 const tipo = !m.molde ? 'Quitar producción' : m.vig.every(x => x === 'sin producción') ? 'Agregar producción' : 'Cambio de molde';
-                return { tipo, molde: m.molde || '', fi: a.ds, ti: a.t, hi: a.h ? bpMedia(a.t) : '', ff: z.ds, tf: z.t, hf: z.h ? '' : bpMedia(z.t), anterior: m.vig.join(' · '), turnos: (m.b - m.a) / 2 };
+                const r = { tipo, molde: m.molde || '', fi: a.ds, ti: a.t, hi: a.h ? bpMedia(a.t) : '', ff: z.ds, tf: z.t, hf: z.h ? '' : bpMedia(z.t), anterior: m.vig.join(' · '), turnos: (m.b - m.a) / 2, ua: m.a, ub: m.b };
+                r.sig = `${r.fi}${r.ti}${r.hi}|${r.ff}${r.tf}${r.hf}|${r.molde}|${r.anterior}`;
+                return r;
             });
         }
         function bpDatosVista() {
@@ -6595,8 +6625,13 @@
         }
 
         function bpCerrarConf() { const c = document.getElementById('bpConf'); if (c) c.hidden = true; }
+        function bpCausasInit() {
+            if (!borr.causas || typeof borr.causas !== 'object') borr.causas = {};
+            if (!borr.causaComun) borr.causaComun = { sector: '', motivo: '', just: '' };
+        }
         function bpConfirmarGenerar() {
             if (bpOcupado) return;
+            bpCausasInit();
             const a = bpAnalisis();
             const reprog = a.reprog;
             const errores = [];
@@ -6619,32 +6654,110 @@
                 c.hidden = false;
                 return;
             }
-            const icoM = { 'Cambio de molde': '🔁', 'Agregar producción': '➕', 'Quitar producción': '➖' };
             const n = mods.length + filas.length;
-            const lista = mods.map(m => `<div><b>${icoM[m.tipo]} ${escAttr(m.tipo === 'Quitar producción' ? 'Quitar' : m.molde)}</b><span>${fechaCorta(m.fi)} ${m.ti}${m.hi ? ' ' + m.hi : ''} → ${fechaCorta(m.ff)} ${m.tf}${m.hf ? ' ' + m.hf : ''} · antes: ${escAttr(m.anterior)}</span></div>`).join('') + filas.map(f => `<div><b>${f.tarea === 'Prueba' ? '🔬 ' : ''}${escAttr(f.molde)}</b><span>${fechaCorta(f.fi)} ${f.ti}${f.tarea === 'Prueba' ? ' · prueba' : ` → ${fechaCorta(f.ff)} ${f.tf}`}${f.horas < HORAS_TURNO ? ` · ${f.horas} h/turno` : ''}</span></div>`).join('');
-            const causa = mods.length ? `<div class="bp-causa"><label>Sector responsable<select id="bpSector"><option value="">Seleccionar sector…</option>${opcionesCat('sectores', '').map(s => `<option>${escAttr(s)}</option>`).join('')}</select></label><label>Motivo<select id="bpMotivo"><option value="">Seleccionar motivo…</option>${opcionesCat('motivos', '').map(s => `<option>${escAttr(s)}</option>`).join('')}</select></label><label class="ancho">Observación (opcional)<input type="text" id="bpObs" maxlength="1500" placeholder="Se registra en cada modificación"></label></div>` : '';
-            c.innerHTML = `<h4>✅ ${reprog ? 'Generar modificaciones' : 'Generar planificación'} · ${escAttr(document.getElementById('bpMes').textContent)}</h4><p>Se van a cargar <b>${n}</b> registro${n > 1 ? 's' : ''}${mods.length ? ` (${mods.length} modificaci${mods.length > 1 ? 'ones' : 'ón'} del plan${filas.length ? ` y ${filas.length} prueba${filas.length > 1 ? 's' : ''}` : ''})` : ''}. Total estimado del mes ≈ <b>${fmtTn0(tot.total)} Tn</b>${Math.abs(tot.total - tot.totalVig) >= 1 ? ` (${tot.total > tot.totalVig ? '+' : '−'}${fmtTn0(Math.abs(tot.total - tot.totalVig))} vs. vigente)` : ''}.</p>${avisos.map(e => `<div class="bp-av warn">${escAttr(e)}</div>`).join('')}${causa}<div class="bp-conf-lista">${lista}</div><div class="bp-conf-acc"><button onclick="bpCerrarConf()">Cancelar</button><button class="prim" id="bpGenBtn" onclick="bpGenerar()">Generar ${n} registro${n > 1 ? 's' : ''}</button></div><div class="jf-msg" id="bpGenMsg"></div>`;
+            const listaF = filas.map(f => `<div><b>${f.tarea === 'Prueba' ? '🔬 ' : ''}${escAttr(f.molde)}</b><span>${fechaCorta(f.fi)} ${f.ti}${f.tarea === 'Prueba' ? ' · prueba' : ` → ${fechaCorta(f.ff)} ${f.tf}`}${f.horas < HORAS_TURNO ? ` · ${f.horas} h/turno` : ''}</span></div>`).join('');
+            const valida = mods.some(m => m.fi.slice(0, 7) >= MES_INICIO_VALID || m.ff.slice(0, 7) >= MES_INICIO_VALID);
+            const cc = borr.causaComun;
+            const optS = v => `<option value="">Sector…</option>${opcionesCat('sectores', '').map(x => `<option${x === v ? ' selected' : ''}>${escAttr(x)}</option>`).join('')}`;
+            const optM = v => `<option value="">Motivo…</option>${opcionesCat('motivos', '').map(x => `<option${x === v ? ' selected' : ''}>${escAttr(x)}</option>`).join('')}`;
+            const comun = mods.length ? `<div class="bp-causa bp-comun"><b class="ancho">Causa común <small>se aplica a los cambios tildados (o a todos si no hay ninguno tildado)</small></b><label>Sector<select id="bpcSector" onchange="borr.causaComun.sector = this.value; bpGuardar()">${optS(cc.sector)}</select></label><label>Motivo<select id="bpcMotivo" onchange="borr.causaComun.motivo = this.value; bpGuardar()">${optM(cc.motivo)}</select></label><label class="ancho">Justificación<input type="text" id="bpcJust" maxlength="1500" onchange="borr.causaComun.just = this.value.trim(); bpGuardar()" value="${escAttr(cc.just)}" placeholder="Por qué se reprograma"></label><div class="ancho bp-comun-acc"><button onclick="bpSelCambios(true)">Tildar todos</button><button onclick="bpSelCambios(false)">Destildar</button><button class="prim" onclick="bpAplicarCausa()">Aplicar causa</button></div></div>` : '';
+            const listaM = mods.map((m, i) => {
+                const st = borr.causas[m.sig] || {};
+                const ambos = m.tipo === 'Cambio de molde';
+                const quita = m.tipo === 'Quitar producción' || (ambos && st.modo === 'reemplazo');
+                const ok = st.sector && st.motivo;
+                return `<div class="bp-chg${ok ? ' ok' : ''}" data-i="${i}" onmouseenter="bpFocoCambio(${i}, true)" onmouseleave="bpFocoCambio(${i}, false)">
+                    <div class="bp-chg-h"><label class="bp-chk"><input type="checkbox" data-sel="${i}"${st.sel ? ' checked' : ''} onchange="bpCausaCampo(${i}, 'sel', this.checked)"><span class="bp-nchg">${i + 1}</span></label><b>${m.tipo === 'Quitar producción' ? '➖ Quitar' : m.tipo === 'Agregar producción' ? '➕ ' + escAttr(m.molde) : '🔁 ' + escAttr(m.molde)}</b><span>${fechaCorta(m.fi)} ${m.ti}${m.hi ? ' ' + m.hi : ''} → ${fechaCorta(m.ff)} ${m.tf}${m.hf ? ' ' + m.hf : ''} · ${fmtDias(m.turnos)} t · antes: ${escAttr(m.anterior)}</span><i>${ok ? '✔' : '⚠ falta causa'}</i></div>
+                    <div class="bp-chg-c">
+                        ${ambos ? `<select onchange="bpCausaCampo(${i}, 'modo', this.value)"><option value="cambio"${st.modo !== 'reemplazo' ? ' selected' : ''}>🔁 Cambio de molde (cuenta como desvío)</option><option value="reemplazo"${st.modo === 'reemplazo' ? ' selected' : ''}>♻ Quitar lo planificado y poner nuevo</option></select>` : ''}
+                        ${quita ? `<label class="bp-chk2"><input type="checkbox"${bpExcluye(m, st) ? ' checked' : ''} onchange="bpCausaCampo(${i}, 'excluir', this.checked)">Lo quitado no cuenta para el objetivo</label>` : ''}
+                        <select onchange="bpCausaCampo(${i}, 'sector', this.value)">${optS(st.sector || '')}</select>
+                        <select onchange="bpCausaCampo(${i}, 'motivo', this.value)">${optM(st.motivo || '')}</select>
+                        <input type="text" maxlength="1500" value="${escAttr(st.just || '')}" placeholder="Justificación del cambio" onchange="bpCausaCampo(${i}, 'just', this.value)">
+                    </div></div>`;
+            }).join('');
+            const extra = mods.length ? `<label class="bp-chk2 bp-extra"><input type="checkbox" id="bpMailRes" checked disabled>📨 Enviar un mail con el resumen de todas las modificaciones</label>${valida ? `<label class="bp-chk2 bp-extra"><input type="checkbox" id="bpPedirVal" checked>✔ Pedir a Comercial que valide los cambios</label>` : ''}<label class="bp-causa"><span class="ancho">Comentario para el mail (opcional)<input type="text" id="bpComMail" maxlength="1500" placeholder="Resumen de la reprogramación"></span></label>` : '';
+            c.innerHTML = `<h4>✅ ${reprog ? 'Generar modificaciones' : 'Generar planificación'} · ${escAttr(document.getElementById('bpMes').textContent)}</h4><p>Se van a cargar <b>${n}</b> registro${n > 1 ? 's' : ''}${mods.length ? ` (${mods.length} cambio${mods.length > 1 ? 's' : ''} del plan${filas.length ? ` y ${filas.length} prueba${filas.length > 1 ? 's' : ''}` : ''})` : ''}. Total estimado del mes ≈ <b>${fmtTn0(tot.total)} Tn</b>${Math.abs(tot.total - tot.totalVig) >= 1 ? ` (${tot.total > tot.totalVig ? '+' : '−'}${fmtTn0(Math.abs(tot.total - tot.totalVig))} vs. vigente)` : ''}.</p>${avisos.map(e => `<div class="bp-av warn">${escAttr(e)}</div>`).join('')}${comun}${mods.length ? `<div class="bp-chgs">${listaM}</div>` : ''}${listaF ? `<div class="bp-conf-lista">${listaF}</div>` : ''}${extra}<div class="bp-conf-acc"><button onclick="bpCerrarConf()">Cancelar</button><button class="prim" id="bpGenBtn" onclick="bpGenerar()">Generar ${n} registro${n > 1 ? 's' : ''}</button></div><div class="jf-msg" id="bpGenMsg"></div>`;
             c.hidden = false;
+        }
+        function bpCausaCampo(i, campo, valor) {
+            bpCausasInit();
+            const m = bpMods()[i];
+            if (!m) return;
+            const st = borr.causas[m.sig] = borr.causas[m.sig] || {};
+            st[campo] = typeof valor === 'string' ? valor.trim() : valor;
+            bpGuardar();
+            if (campo === 'modo' || campo === 'sector' || campo === 'motivo') bpRefrescarCambio(i);
+        }
+        function bpRefrescarCambio(i) {
+            const sc = document.querySelector('.bp-chgs') ? document.querySelector('.bp-chgs').scrollTop : 0;
+            bpConfirmarGenerar();
+            const l = document.querySelector('.bp-chgs');
+            if (l) l.scrollTop = sc;
+        }
+        function bpSelCambios(v) {
+            bpCausasInit();
+            bpMods().forEach(m => { const st = borr.causas[m.sig] = borr.causas[m.sig] || {}; st.sel = v; });
+            bpGuardar(); bpRefrescarCambio();
+        }
+        function bpAplicarCausa() {
+            const cc = borr.causaComun = { sector: document.getElementById('bpcSector').value, motivo: document.getElementById('bpcMotivo').value, just: document.getElementById('bpcJust').value.trim() };
+            const mods = bpMods();
+            const sel = mods.filter(m => (borr.causas[m.sig] || {}).sel);
+            (sel.length ? sel : mods).forEach(m => {
+                const st = borr.causas[m.sig] = borr.causas[m.sig] || {};
+                if (cc.sector) st.sector = cc.sector;
+                if (cc.motivo) st.motivo = cc.motivo;
+                if (cc.just) st.just = cc.just;
+                st.sel = false;
+            });
+            bpGuardar(); bpRefrescarCambio();
+        }
+        function bpFocoCambio(i, on) {
+            const m = bpMods()[i];
+            if (!m) return;
+            for (let u = m.ua; u < m.ub; u++) { const el = document.querySelector(`#bpGridWrap .bp-h[data-u="${u}"]`); if (el) el.classList.toggle('foco', on); }
+        }
+        function bpExcluye(m, st) { return typeof st.excluir === 'boolean' ? st.excluir : st.modo === 'reemplazo'; }
+        function bpModsEnvio(mods) {
+            bpCausasInit();
+            const out = [];
+            mods.forEach(m => {
+                const st = borr.causas[m.sig] || {};
+                const base = { anterior: m.anterior, sector: st.sector || '', motivo: st.motivo || '', justificacion: st.just || '', fechaDesde: m.fi, turnoDesde: m.ti, fechaHasta: m.ff, turnoHasta: m.tf, horaDesde: m.hi, horaHasta: m.hf, turnos: String(m.turnos) };
+                if (m.tipo === 'Cambio de molde' && st.modo === 'reemplazo') {
+                    out.push(Object.assign({}, base, { tipo: 'Quitar producción', molde: '', horas: '', excluirObjetivo: bpExcluye(m, st) ? 'Sí' : 'No', reemplazo: true }));
+                    out.push(Object.assign({}, base, { tipo: 'Agregar producción', molde: m.molde, horas: String(HORAS_TURNO), anterior: 'sin producción (reemplazo de ' + m.anterior + ')', reemplazo: true }));
+                } else out.push(Object.assign({}, base, { tipo: m.tipo, molde: m.molde, horas: m.tipo === 'Quitar producción' ? '' : String(HORAS_TURNO), excluirObjetivo: m.tipo === 'Quitar producción' && bpExcluye(m, st) ? 'Sí' : 'No' }));
+            });
+            return out;
         }
         async function bpGenerar() {
             if (bpOcupado) return;
+            bpCausasInit();
             const filas = bpFilas(), mods = bpMods();
             const btn = document.getElementById('bpGenBtn'), msg = document.getElementById('bpGenMsg');
-            let sector = '', motivo = '', obs = '';
-            if (mods.length) {
-                sector = document.getElementById('bpSector').value; motivo = document.getElementById('bpMotivo').value; obs = document.getElementById('bpObs').value.trim();
-                if (!sector || !motivo) { msg.textContent = 'Elegí sector y motivo de las modificaciones.'; msg.className = 'jf-msg err'; return; }
-            }
+            const faltan = mods.map((m, i) => (borr.causas[m.sig] || {}).sector && (borr.causas[m.sig] || {}).motivo ? 0 : i + 1).filter(Boolean);
+            if (faltan.length) { msg.textContent = `Falta sector y motivo en ${faltan.length === 1 ? 'el cambio' : 'los cambios'} ${faltan.join(', ')}. Usá “Causa común” para completarlos de una vez.`; msg.className = 'jf-msg err'; return; }
+            const pv = document.getElementById('bpPedirVal'), cm = document.getElementById('bpComMail');
+            const pedirVal = pv && pv.checked, comentario = cm ? cm.value.trim() : '';
             bpOcupado = true; btn.disabled = true;
-            let ok = 0, dup = 0;
+            let ok = 0, dup = 0, resumen = '';
             const total = mods.length + filas.length;
             try {
-                for (let i = 0; i < mods.length; i++) {
-                    const m = mods[i];
-                    msg.textContent = `Cargando ${ok + dup + 1} de ${total}: ${m.tipo} ${fechaCorta(m.fi)} ${m.ti}…`; msg.className = 'jf-msg';
-                    await postEditor({ accion: 'modificacion', tipo: m.tipo, molde: m.molde, anterior: m.anterior, sector, motivo, horas: m.tipo === 'Quitar producción' ? '' : String(HORAS_TURNO), fechaDesde: m.fi, turnoDesde: m.ti, fechaHasta: m.ff, turnoHasta: m.tf, horaDesde: m.hi, horaHasta: m.hf, turnos: String(m.turnos), justificacion: obs ? obs + ' (borrador)' : 'Reprogramación desde el borrador', excluirObjetivo: 'No' });
-                    ok++;
-                    mods.splice(i, 1); i--;
+                if (mods.length) {
+                    const envio = bpModsEnvio(mods);
+                    msg.textContent = `Cargando ${mods.length} cambio${mods.length > 1 ? 's' : ''} y enviando el mail de modificaciones…`; msg.className = 'jf-msg';
+                    let j;
+                    try { j = await postEditor({ accion: 'modificacionesLote', mods: JSON.stringify(envio), comentario, pedirValidacion: pedirVal ? 'Sí' : 'No' }); }
+                    catch (err) {
+                        const m = /Cambio (\d+)/.exec(err.message || '');
+                        throw new Error(err.message + (m ? ' · revisá el cambio indicado' : ''));
+                    }
+                    ok += mods.length;
+                    mods.length = 0;
+                    resumen = j.mail && j.mail.enviado === false ? ' · ⚠ no se pudo enviar el mail' : ' · 📨 mail de modificaciones enviado';
+                    if (pedirVal && j.validacion && j.validacion.length) resumen += ' · ✔ se pidió validación a Comercial';
                 }
                 for (let i = 0; i < filas.length; i++) {
                     const f = filas[i];
@@ -6658,13 +6771,13 @@
                 try { localStorage.setItem('borrador_publicado_' + mesClave(), JSON.stringify(borr)); localStorage.removeItem(bpClave()); } catch (e) { }
                 try { await postEditor({ accion: 'borrador', mes: mesClave(), publicado: 'Sí', autor: 'Producción' }); } catch (e) { }
                 if (moldesExt.borradores) moldesExt.borradores.delete(mesClave());
-                msg.textContent = `✅ Listo: ${ok} registro${ok === 1 ? '' : 's'}${dup ? ` (${dup} ya existían)` : ''}`; msg.className = 'jf-msg ok';
+                msg.textContent = `✅ Listo: ${ok} registro${ok === 1 ? '' : 's'}${dup ? ` (${dup} ya existían)` : ''}${resumen}`; msg.className = 'jf-msg ok';
                 borr = null; borrPreview = false; bpHist = [];
                 setTimeout(() => { cerrarBorrador(); bpCerrarConf(); if (currentView !== 'plan') setView('plan'); loadData(true); toast('✅ Planificación actualizada desde el borrador', 'ok'); }, 900);
             } catch (err) {
                 msg.textContent = `❌ ${err.message}. Se cargaron ${ok} de ${total}. ${mods.length ? 'Las modificaciones que faltan quedan en el borrador: revisá y volvé a generar.' : 'Podés reintentar: los ya cargados no se duplican.'}`; msg.className = 'jf-msg err';
                 btn.disabled = false;
-                if (ok) loadData(true);
+                loadData(true);
             } finally { bpOcupado = false; }
         }
 
