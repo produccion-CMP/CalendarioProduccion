@@ -1974,7 +1974,7 @@
                 <div class="bp-main">
                     <div class="bp-tools"><div class="bp-tool" role="group" aria-label="Herramienta"><button data-t="mover" onclick="bpSetTool('mover')">✋ Mover</button><button data-t="borrar" onclick="bpSetTool('borrar')" title="Arrastrá sobre los turnos o medios turnos a borrar (tecla B)">✂ Borrar turnos</button></div><label><input type="checkbox" id="bpVerPlan" checked onchange="bpRender()"> <span id="bpVerPlanLbl">Mostrar plan vigente</span></label><span>Mitad de abajo de un turno = sus últimas 4 h · soltar sobre un bloque lo intercala · clic para editar · arrastrar a la bandeja para sacarlo</span></div>
                     <div class="bp-grid-wrap" id="bpGridWrap"></div>
-                    <div class="bp-ley"><span><i class="l-lock"></i>Turno pasado / en curso</span><span><i class="l-ghost"></i>Plan vigente</span><span><i class="l-choca"></i>Se superpone con el plan vigente</span><span><i class="l-cambio"></i>Cambia respecto del vigente</span><span>🔬 Prueba</span></div>
+                    <div class="bp-ley"><span><i class="l-lock"></i>Días anteriores a hoy</span><span><i class="l-ghost"></i>Plan vigente</span><span><i class="l-choca"></i>Se superpone con el plan vigente</span><span><i class="l-cambio"></i>Cambia respecto del vigente</span><span>🔬 Prueba</span></div>
                 </div>
             </div>
             <div class="bp-foot"><span id="bpMsg"></span><button id="bpCompBtn" onclick="bpCompartir()" title="Guarda el borrador en la planilla para que Comercial lo revise">☁ Compartir con Comercial</button><button onclick="bpVistaPrevia()">👁 Vista previa</button><button class="prim" onclick="bpConfirmarGenerar()"><span id="bpGenTxt">✅ Generar planificación</span></button></div>
@@ -5878,7 +5878,8 @@
         function bpKeyU(u) { const x = bpTurnoU(u); return key(x.ds, x.t); }
         function bpLibre() {
             const U = bpUTot();
-            for (let u = 0; u < U; u += 2) { const x = bpTurnoU(u); if (estadoTurno(x.ds, x.t) === 'futuro') return u; }
+            const hoy = formatYYYYMMDD(new Date());
+            for (let u = 0; u < U; u += BP_U) if (bpDs(u / BP_U) >= hoy) return u;
             return U;
         }
         function bpMedia(t) { const h = (TURNO_HORARIO[t].ini + HORAS_TURNO / 2 + 24) % 24; return String(h).padStart(2, '0') + ':00'; }
@@ -6064,7 +6065,7 @@
             const b = bpBuscar(id);
             if (!b) return false;
             const u2 = u - (u % 2);
-            if (u2 < bpLibre() || u2 >= bpUTot()) { if (!silencio) toast('Las pruebas van en turnos futuros', 'warn'); return false; }
+            if (u2 < bpLibre() || u2 >= bpUTot()) { if (!silencio) toast('Las pruebas van desde hoy en adelante', 'warn'); return false; }
             borr.bandeja = borr.bandeja.filter(x => x.id !== id);
             borr.pruebas = borr.pruebas.filter(x => x.id !== id);
             borr.pruebas.push({ id: b.id, molde: b.molde, kind: 'prueba', len: 2, u: u2 });
@@ -6090,7 +6091,7 @@
         }
         function bpBorrarRango(u0, u1) {
             const a = Math.max(Math.min(u0, u1), bpLibre()), z = Math.max(u0, u1) + 1;
-            if (z <= a) { toast('Sólo se pueden borrar turnos futuros', 'warn'); return; }
+            if (z <= a) { toast('Sólo se pueden borrar turnos desde hoy', 'warn'); return; }
             const afect = borr.bloques.filter(b => b.ini < z && b.ini + b.len > a);
             if (!afect.length) return;
             bpSnap();
@@ -6334,7 +6335,7 @@
             const tot = bpTotales();
             h += `<div class="bp-tot"><div class="bp-tot-main"><small>Total estimado del mes</small><b>${fmtTn0(tot.total)} Tn</b>${Math.abs(tot.total - tot.totalVig) >= 1 ? `<span class="${tot.total >= tot.totalVig ? 'mas' : 'menos'}">${tot.total >= tot.totalVig ? '+' : '−'}${fmtTn0(Math.abs(tot.total - tot.totalVig))} vs. plan vigente</span>` : ''}</div>
                 <div class="bp-tot-fila"><span>Producido real (turnos cerrados)</span><b>${fmtTn0(tot.real)}</b></div>
-                ${a.reprog ? `<div class="bp-tot-fila"><span>Plan reprogramado (turnos futuros)</span><b>${fmtTn0(tot.futuro)}</b></div>` : `<div class="bp-tot-fila"><span>Borrador</span><b>${fmtTn0(tot.borrTn)}</b></div><div class="bp-tot-fila"><span>Plan vigente (resto del mes)</span><b>${fmtTn0(Math.max(0, tot.futuro - tot.borrTn))}</b></div>`}</div>`;
+                ${a.reprog ? `<div class="bp-tot-fila"><span>Plan reprogramado (desde hoy)</span><b>${fmtTn0(tot.futuro)}</b></div>` : `<div class="bp-tot-fila"><span>Borrador</span><b>${fmtTn0(tot.borrTn)}</b></div><div class="bp-tot-fila"><span>Plan vigente (resto del mes)</span><b>${fmtTn0(Math.max(0, tot.futuro - tot.borrTn))}</b></div>`}</div>`;
             if (!borr.bloques.length) h += '<p class="bp-vacio">Todavía no hay bloques en el calendario.</p>';
             else {
                 h += `<div class="bp-res-tot"><b>${fmtDias(a.ocup / 2)}</b> turnos · <b>${borr.bloques.length}</b> bloques · <b>${a.cambios}</b> cambio${a.cambios === 1 ? '' : 's'} de molde${borr.pruebas.length ? ` · <b>${borr.pruebas.length}</b> prueba${borr.pruebas.length > 1 ? 's' : ''}` : ''}</div>`;
@@ -6350,12 +6351,12 @@
             }
             const av = [];
             if (a.fin) av.push(['warn', 'Plan del mes validado por Comercial: los cambios sobre turnos validados cuentan como desvío si Comercial no los valida antes del turno.']);
-            if (a.vencidos) av.push(['err', `${a.vencidos} bloque${a.vencidos > 1 ? 's' : ''} o prueba${a.vencidos > 1 ? 's' : ''} en turnos que ya pasaron o están en curso.`]);
+            if (a.vencidos) av.push(['err', `${a.vencidos} bloque${a.vencidos > 1 ? 's' : ''} o prueba${a.vencidos > 1 ? 's' : ''} en días anteriores a hoy.`]);
             if (a.choques) av.push(['err', `${a.choques} turno${a.choques > 1 ? 's' : ''} se superpone${a.choques > 1 ? 'n' : ''} con el plan vigente (borde rojo). Usá 🔁 Reprogramar para cambiar lo planificado.`]);
             if (a.malos.length) av.push(['warn', `Moldes no operativos: ${a.malos.join(', ')}`]);
             if (a.calib.length) av.push(['warn', `Moldes en calibración: ${a.calib.join(', ')}`]);
             if (a.huecos) av.push(['info', `${fmtDias(a.huecos)} turnos sin producción entre bloques.`]);
-            if (borr.bloques.length && a.libresSinPlan) av.push(['info', `${fmtDias(a.libresSinPlan)} turnos futuros del mes quedan sin planificar.`]);
+            if (borr.bloques.length && a.libresSinPlan) av.push(['info', `${fmtDias(a.libresSinPlan)} turnos del mes (desde hoy) quedan sin planificar.`]);
             if (borr.bandeja.length) av.push(['info', `${borr.bandeja.length} elemento${borr.bandeja.length > 1 ? 's' : ''} en la bandeja (no se cargan).`]);
             h += av.map(([c, t]) => `<div class="bp-av ${c}">${escAttr(t)}</div>`).join('');
             document.getElementById('bpResumen').innerHTML = h;
@@ -6638,7 +6639,7 @@
             const filas = bpFilas();
             const mods = bpMods();
             if (!filas.length && !mods.length) errores.push(reprog ? 'No hay cambios respecto del plan vigente.' : 'No hay bloques en el calendario.');
-            if (a.vencidos) errores.push(`${a.vencidos} bloque(s) o prueba(s) en turnos que ya pasaron o están en curso: movelos o eliminalos.`);
+            if (a.vencidos) errores.push(`${a.vencidos} bloque(s) o prueba(s) en días anteriores a hoy: movelos o eliminalos.`);
             if (a.choques) errores.push(`${a.choques} turno(s) se superponen con el plan vigente. Movelos a turnos libres o usá 🔁 Reprogramar.`);
             const c = document.getElementById('bpConf');
             const tot = bpTotales();
